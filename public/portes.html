@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Salle des Portes Temporelles · Musée 2046</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/portes-core.js" defer></script>
+  <script src="/js/portes.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><img src="/img/favicon.svg" alt="" width="28" height="28"> Musée <b>2046</b></a>
+      <nav aria-label="Navigation principale">
+        <ul>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/#collections">Collections</a></li>
+          <li><a href="/portes" aria-current="page">Salle des Portes</a></li>
+          <li><a href="/archives">Archives scellées</a></li>
+          <li><a href="/copilote">Comment marche notre copilote ?</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="wrap">
+    <p class="kicker">Attraction · Lasergame Evolution</p>
+    <h1>La Salle des Portes Temporelles</h1>
+    <p class="lead">Les couloirs du musée relient 2006 à 2046. Chaque porte appartient à une époque, et son effet change avec le temps. Tirez au laser dans les vitrines fissurées pour couper au plus court… si elles ne sont pas fausses.</p>
+
+    <div class="game-layout">
+      <div>
+        <div class="hud" id="hud" aria-live="off"></div>
+        <p class="effects" id="effects" role="status" aria-live="polite"></p>
+        <canvas id="game" class="game" tabindex="0" aria-label="Labyrinthe du jeu. Déplacement avec les flèches, tir avec Espace."></canvas>
+
+        <div id="menu" class="panel">
+          <h2>Nouvelle partie</h2>
+          <div class="answer-row">
+            <label for="pseudo">Ton pseudo</label>
+            <input type="text" id="pseudo" maxlength="16" autocomplete="nickname">
+          </div>
+          <fieldset class="checks">
+            <legend>Mode de jeu</legend>
+            <label><input type="radio" name="mode" value="solo" checked> Solo</label>
+            <label><input type="radio" name="mode" value="bots"> Contre les bots gardiens</label>
+            <label><input type="radio" name="mode" value="duo"> Duo sur le même clavier</label>
+          </fieldset>
+          <div class="answer-row" id="p2-row" hidden>
+            <label for="pseudo2">Pseudo joueur 2 (ZQSD + Espace)</label>
+            <input type="text" id="pseudo2" maxlength="16">
+          </div>
+          <label class="ai-state"><input type="checkbox" id="aleatoire"> Labyrinthe aléatoire (non classé ; par défaut, labyrinthe du jour, le même pour tous)</label>
+          <div class="hero-actions">
+            <button class="btn" id="start" type="button">Lancer la partie</button>
+            <button class="btn ghost" id="help-btn" type="button">Aide et règles</button>
+            <a class="btn ghost" href="/live">👀 Vue visiteur</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel board" aria-labelledby="board-titre">
+        <h2 id="board-titre">Classements</h2>
+        <div class="tabs" id="board-tabs" role="group" aria-label="Choisir le classement">
+          <button type="button" data-b="score" aria-selected="true">Score</button>
+          <button type="button" data-b="portes">Portes</button>
+          <button type="button" data-b="temps">Meilleur temps</button>
+        </div>
+        <ol id="board" aria-live="polite"></ol>
+      </aside>
+    </div>
+
+    <section id="aide" aria-labelledby="aide-titre">
+      <h2 id="aide-titre">Comment jouer</h2>
+      <ul>
+        <li><strong>But</strong> : atteindre la case dorée <strong>2046</strong> (en bas à droite) en 3 minutes, avec le plus de points possible. Bonus de sortie : 200 points, plus 2 points par seconde restante.</li>
+        <li><strong>Commandes solo</strong> : flèches ou ZQSD/WASD pour se déplacer, <kbd>Espace</kbd> ou <kbd>Entrée</kbd> pour tirer, <kbd>P</kbd> pause, <kbd>M</kbd> son.</li>
+        <li><strong>Duo</strong> : joueur 1 aux flèches avec <kbd>Entrée</kbd>, joueur 2 en ZQSD/WASD avec <kbd>Espace</kbd>. Toucher l'autre joueur rapporte 30 points et l'immobilise 1 s.</li>
+        <li><strong>Portes</strong> : chacune a 3 effets possibles et en change toutes les 15 secondes. L'icône montre l'effet actuel, sauf sur les portes grises « ? » qui ne révèlent rien. Une même porte ne se déclenche qu'une fois toutes les 3 s.</li>
+        <li><strong>Vitrines fissurées</strong> : un tir laser les détruit (+5). Certaines sont fausses : le laser ricoche, vous êtes sonné et perdez 5 secondes.</li>
+        <li><strong>Bots</strong> : les gardiens tirent dès qu'ils vous voient dans un couloir droit (−20). Un bot abattu rapporte 40.</li>
+        <li><strong>Séquences secrètes</strong> : il y en a plusieurs… Essayez de traverser les époques dans l'ordre.</li>
+      </ul>
+    </section>
+  </main>
+
+  <dialog id="end" aria-labelledby="end-titre">
+    <h2 id="end-titre">Fin de partie</h2>
+    <div id="end-text"></div>
+    <button class="btn" id="again" type="button">Rejouer</button>
+  </dialog>
+  <dialog id="aide-dialog" aria-labelledby="aide-d-titre">
+    <h2 id="aide-d-titre">Aide rapide</h2>
+    <p>Déplacement : flèches ou ZQSD. Tir : Espace. Pause : P. Son : M.</p>
+    <p>Effets des portes : ➕ +50 · ➖ −30 · 🔄 commandes inversées · 🔃 points inversés · 🌀 téléportation · ⚡ turbo · 🐌 ralenti · 🔱 laser triple · 🎱 laser rebondissant · 🔊 son surprise · 🌫️ brouillard · ⏸️ chrono gelé · 🛡️ bouclier · 🎩 chapeau · 🎲 perte des commandes.</p>
+    <form method="dialog"><button class="btn">Compris</button></form>
+  </dialog>
+  <footer><div class="wrap"><p>Musique et sons synthétisés en direct (aucun fichier audio, libres de droits). <a href="/">Retour au musée</a></p></div></footer>
+</body>
+</html>

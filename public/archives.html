@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Archives Scellées de 2046 · Cyber Escape · Musée 2046</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/collection.js" defer></script>
+  <script src="/js/archives.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><img src="/img/favicon.svg" alt="" width="28" height="28"> Musée <b>2046</b></a>
+      <nav aria-label="Navigation principale">
+        <ul>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/#collections">Collections</a></li>
+          <li><a href="/portes">Salle des Portes</a></li>
+          <li><a href="/archives" aria-current="page">Archives scellées</a></li>
+          <li><a href="/copilote">Comment marche notre copilote ?</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="wrap">
+    <p class="kicker">Cyber Escape Challenge</p>
+    <h1>Les Archives Scellées de 2046</h1>
+    <p class="lead">Cette nuit, quelqu'un a piraté le musée. Pour protéger le <strong>dossier « Avenir »</strong>, qui liste toutes les inventions vues en 2046, le conservateur l'a scellé avant de disparaître dans le temps. Trois verrous vous en séparent. Le futur de l'exposition dépend de vous.</p>
+
+    <div class="lockbar" aria-hidden="true"><span id="lock1"></span><span id="lock2"></span><span id="lock3"></span></div>
+    <p id="progress" role="status" aria-live="polite">Verrous ouverts : 0 / 3</p>
+
+    <!-- Énigme 1 : Cryptographie -->
+    <section class="panel enigme" id="e1" aria-labelledby="e1-t">
+      <h2 id="e1-t">Verrou 1 · Le cartel codé <small>(Cryptography)</small></h2>
+      <p>Au dos du cartel de l'œuvre « La Nuit de l'Info », le conservateur a griffonné un message. Il a appris le chiffrement à sa <strong>20e</strong> Nuit de l'Info…</p>
+      <div class="terminal" tabindex="0" aria-label="Message chiffré">RlkgV0lITVlMUFVOWU9MIFUgV1VXQlkgRlUgV0ZZIFhVSE0gRlkgTllHSk0uIFlGRlkgTVkgSElHR1kgV0JMSUhJTS4=</div>
+      <form class="answer-row" data-e="1">
+        <label class="sr-only" for="a1">Réponse du verrou 1</label>
+        <input type="text" id="a1" autocomplete="off" spellcheck="false" placeholder="La clé…">
+        <button class="btn" type="submit">Essayer</button>
+        <button class="btn ghost" type="button" data-hint="1">Indice</button>
+      </form>
+      <p class="feedback" id="f1" role="alert"></p>
+    </section>
+
+    <!-- Énigme 2 : Sécurité web -->
+    <section class="panel enigme" id="e2" aria-labelledby="e2-t" aria-disabled="true">
+      <h2 id="e2-t">Verrou 2 · L'intranet du conservateur <small>(Web Security)</small></h2>
+      <p>La clé « CHRONOS » vous a menés jusqu'à l'intranet du musée, mais il faut encore un compte. Le conservateur n'était pas très doué en sécurité : un développeur pressé a peut-être laissé traîner quelque chose dans le code de cette page. Connectez-vous et récupérez le drapeau.</p>
+      <div class="fake-site">
+        <strong>Intranet · Conservation</strong>
+        <!-- TODO (dev) : supprimer avant la mise en prod !!! compte de test → identifiant : conservateur / mot de passe : Lune2042! -->
+        <form id="login" class="answer-row">
+          <label for="lg-user">Identifiant</label> <input id="lg-user" type="text" autocomplete="off">
+          <label for="lg-pass">Mot de passe</label> <input id="lg-pass" type="password" autocomplete="off">
+          <button type="submit">Connexion</button>
+        </form>
+        <p id="login-msg" role="status"></p>
+      </div>
+      <form class="answer-row" data-e="2">
+        <label class="sr-only" for="a2">Drapeau du verrou 2</label>
+        <input type="text" id="a2" autocomplete="off" spellcheck="false" placeholder="FLAG{...}">
+        <button class="btn" type="submit">Valider le drapeau</button>
+        <button class="btn ghost" type="button" data-hint="2">Indice</button>
+      </form>
+      <p class="feedback" id="f2" role="alert"></p>
+    </section>
+
+    <!-- Énigme 3 : Forensics / Réseau -->
+    <section class="panel enigme" id="e3" aria-labelledby="e3-t" aria-disabled="true">
+      <h2 id="e3-t">Verrou 3 · Les traces du pirate <small>(Digital Forensics / Network)</small></h2>
+      <p>Voici le journal du serveur de la nuit du piratage. Une seule adresse IP a d'abord échoué plusieurs fois à se connecter, puis a réussi et a téléchargé le dossier « Avenir ». Donnez son adresse IP pour la bloquer.</p>
+      <div class="terminal" tabindex="0" aria-label="Journal du serveur">03:02:11 192.168.1.20   GET  /collections            200
+03:05:47 77.12.200.6    POST /intranet/login         401
+03:05:49 77.12.200.6    POST /intranet/login         401
+03:06:02 10.0.0.12      GET  /portes                 200
+03:07:15 185.42.20.46   POST /intranet/login         401
+03:07:16 185.42.20.46   POST /intranet/login         401
+03:07:16 185.42.20.46   POST /intranet/login         401
+03:07:17 185.42.20.46   POST /intranet/login         401
+03:07:19 92.184.10.3    GET  /archives               200
+03:07:22 185.42.20.46   POST /intranet/login         200
+03:08:01 77.12.200.6    POST /intranet/login         401
+03:09:40 185.42.20.46   GET  /intranet/avenir.zip    200  48 Mo
+03:10:05 192.168.1.20   POST /intranet/login         200
+03:10:09 192.168.1.20   GET  /intranet/planning.pdf  200
+03:12:30 92.184.10.3    GET  /intranet/avenir.zip    403
+03:14:15 185.24.20.64   GET  /copilote               200</div>
+      <form class="answer-row" data-e="3">
+        <label class="sr-only" for="a3">Adresse IP du pirate</label>
+        <input type="text" id="a3" autocomplete="off" spellcheck="false" placeholder="ex. 1.2.3.4">
+        <button class="btn" type="submit">Bloquer cette IP</button>
+        <button class="btn ghost" type="button" data-hint="3">Indice</button>
+      </form>
+      <p class="feedback" id="f3" role="alert"></p>
+    </section>
+
+    <section id="final" class="panel enigme" hidden aria-labelledby="final-t" tabindex="-1">
+      <h2 id="final-t">🔓 Dossier « Avenir » déverrouillé</h2>
+      <p>Bravo ! Le dossier est sauvé, et le musée peut exposer ce que nous avons vu en 2046 :</p>
+      <ul id="avenir"></ul>
+      <p class="notice ok" id="final-time"></p>
+      <p><a class="btn" href="/#collections">Voir ces œuvres dans les collections</a></p>
+    </section>
+  </main>
+  <footer><div class="wrap"><p>Défi Cyber Escape Challenge, proposé par AMAN Technologies. Les réponses sont vérifiées par empreinte SHA-256 : lire le JavaScript ne les donne pas. <a href="/">Retour au musée</a></p></div></footer>
+</body>
+</html>

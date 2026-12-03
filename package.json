@@ -1,0 +1,17 @@
+{
+  "name": "musee-2046",
+  "version": "1.0.0",
+  "description": "Nuit de l'Info 2026 - Musée des Réussites de l'Humanité",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

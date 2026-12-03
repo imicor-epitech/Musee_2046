@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue visiteur · Salle des Portes · Musée 2046</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/portes-core.js" defer></script>
+  <script src="/js/live.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header"><div class="wrap"><a class="logo" href="/"><img src="/img/favicon.svg" alt="" width="28" height="28"> Musée <b>2046</b></a>
+    <nav aria-label="Navigation principale"><ul><li><a href="/portes">← Retour au labyrinthe</a></li></ul></nav></div></header>
+  <main id="contenu" class="wrap">
+    <p class="kicker">Vue visiteur · en direct</p>
+    <h1>Suivre les parties en cours</h1>
+    <p class="lead">Les positions des joueurs sont mises à jour 4 fois par seconde.</p>
+    <div class="game-layout">
+      <canvas id="live" class="game" aria-label="Carte des parties en cours"></canvas>
+      <aside class="panel"><h2>Joueurs en ligne</h2><ul id="players" aria-live="polite"><li>Personne ne joue pour l'instant.</li></ul></aside>
+    </div>
+  </main>
+</body>
+</html>
