@@ -20,7 +20,7 @@ window.PinguGame = (() => {
     const r = el.getBoundingClientRect();
     return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, el };
   };
-  const visible = el => !el.closest('.site-header, #pingu-hud, .pingu-touch') && el.offsetParent !== null;
+  const visible = el => !el.closest('.site-header, #pingu-hud, .pingu-touch, .copilot-window') && el.offsetParent !== null;
 
   function scan() {
     const pick = (sel, type) => [...document.querySelectorAll(sel)].filter(visible).map(el => ({ ...docRect(el), type }))
