@@ -1,6 +1,8 @@
 // Salle des Communs : bibliothèque. Étagères en arc (tous les livres en un seul InstancedMesh),
 // tables de lecture avec lampes, grand livre ouvert sous l'oculus, pages qui flottent dans le puits de lumière.
 import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
+import { PIECES, AMBIANCES } from './pieces/communs.js';
+export const ambiances = AMBIANCES;
 
 // Ambiance de bibliothèque : parquet, bois sombre, lumière ambrée, cartel papier à l'encre brune
 export const config = P => ({
@@ -32,7 +34,7 @@ function solParquet(c, n, P) {
   c.closePath(); c.fillStyle = '#efe2c8'; c.fill(); c.strokeStyle = P.or; c.lineWidth = 3; c.stroke();
 }
 
-export function construire(THREE, P, { rayon: R, hauteur: H }) {
+export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 0, mur: '#efe3cf', plinthe: '#4e3423', corniche: '#e9dcc2', filet: P.or, sol: solParquet }));
   const aplat = .38;
@@ -125,9 +127,19 @@ export function construire(THREE, P, { rayon: R, hauteur: H }) {
     placer(new THREE.PointLight('#ffcf85', 5, 0, 2), 3.3, 1.6, -.6)
   );
 
+  // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---
+  const piece = PIECES[oeuvre?.id]?.(THREE, P);
+  if (piece) {
+    livre.visible = false;
+    piece.objet.position.set(0, 0, -3.3);
+    scene.add(piece.objet);
+    if (piece.decor) scene.add(piece.decor);
+  }
+
   return {
     scene,
     animer(t) {
+      piece?.animer?.(t);
       pages.forEach(p => {
         const { a, r, v, h } = p.userData, f = (t * v * .25 + h) % 1;
         p.position.set(Math.cos(a + t * .2) * r, 1.3 + f * (haut - 2), -.6 + Math.sin(a + t * .2) * r);

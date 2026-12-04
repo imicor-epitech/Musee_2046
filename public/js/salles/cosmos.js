@@ -1,6 +1,7 @@
 // Salle du Cosmos : observatoire à coupole. Rotonde de marbre, coupole à nervures dorées
 // ouverte par une fente sur le ciel étoilé, grand télescope, planétaire (orrery) et sphère armillaire.
 import { rotonde, mat, metal, placer, anneau } from './commun.js';
+import { PIECES } from './pieces/cosmos.js';
 
 // Ambiance nocturne : murs bleu nuit, sol en carte du ciel, cartel bleu nuit lettré d'or
 export const config = P => ({
@@ -32,7 +33,7 @@ function solCiel(c, n, P) {
   anneau(c, m, 30, 8, P.or);
 }
 
-export function construire(THREE, P, { rayon: R, hauteur: H }) {
+export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
     rayon: R, hauteur: H, colonnes: 12, mur: '#1c2c58', plinthe: '#13254b', corniche: '#2b3f6b', filet: P.or,
@@ -135,10 +136,20 @@ export function construire(THREE, P, { rayon: R, hauteur: H }) {
   ];
   scene.add(...lumieres);
 
+  // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---
+  const piece = PIECES[oeuvre?.id]?.(THREE, P);
+  if (piece) {
+    telescope.position.set(-2.3, 0, -5.4); telescope.rotation.y = .35;
+    piece.objet.position.set(0, 0, -3.3);
+    scene.add(piece.objet);
+    if (piece.decor) scene.add(piece.decor);
+  }
+
   return {
     scene,
     // Petites animations d'ambiance (désactivées si l'utilisateur réduit les mouvements)
     animer(t) {
+      piece?.animer?.(t);
       ciel.rotation.y = t * .01;
       orbites.forEach(o => { o.rotation.y = t * .35 * o.userData.v; });
       spheres.rotation.y = t * .25;

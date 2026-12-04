@@ -1,6 +1,7 @@
 // Salle du Réseau : salle des machines. Baies de serveurs en arc (LED qui clignotent, un seul InstancedMesh),
 // console centrale avec écran, câbles au sol parcourus de « paquets », constellation de nœuds sous la coupole.
 import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
+import { PIECES } from './pieces/reseau.js';
 
 // Ambiance de salle des machines : graphite et ocre, faux plancher, anneau de LED, cartel façon écran
 export const config = P => ({
@@ -43,7 +44,7 @@ function textureEcran(THREE, P) {
   return t;
 }
 
-export function construire(THREE, P, { rayon: R, hauteur: H }) {
+export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
     rayon: R, hauteur: H, colonnes: 12, segments: 12, style: 'pilastre', mur: '#2a2f39', plinthe: '#1f242d',
@@ -128,9 +129,19 @@ export function construire(THREE, P, { rayon: R, hauteur: H }) {
 
   let prochain = 0;
   const c = new THREE.Color();
+  // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---
+  const piece = PIECES[oeuvre?.id]?.(THREE, P);
+  if (piece) {
+    console_.visible = false;
+    piece.objet.position.set(0, 0, -3.3);
+    scene.add(piece.objet);
+    if (piece.decor) scene.add(piece.decor);
+  }
+
   return {
     scene,
     animer(t) {
+      piece?.animer?.(t);
       // Clignotement : quelques LED changent d'état ~8 fois par seconde
       if (t > prochain) {
         prochain = t + .12;

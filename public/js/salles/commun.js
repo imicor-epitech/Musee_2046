@@ -162,7 +162,7 @@ export function pupitre(THREE, P, texture, style = {}) {
   const tablette = new THREE.Group(); tablette.position.set(0, CARTEL.y, 0); tablette.rotation.x = CARTEL.inclinaison;
   const cadre = new THREE.Mesh(new THREE.BoxGeometry(CARTEL.l + .14, CARTEL.h + .14, .08), S.cadreMetal ? metal(THREE, S.cadre, { metalness: .4, roughness: .5 }) : mat(THREE, S.cadre, { roughness: .6 }));
   cadre.position.z = -.045;
-  const cartel = new THREE.Mesh(new THREE.PlaneGeometry(CARTEL.l, CARTEL.h), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+  const cartel = new THREE.Mesh(new THREE.PlaneGeometry(CARTEL.l, CARTEL.h), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, fog: false }));
   tablette.add(cadre, cartel);
   const bras = new THREE.Mesh(new THREE.BoxGeometry(.24, .5, .12), m); bras.position.set(0, 1.0, -.32);
   g.add(socle, pied, chapeau, bras, tablette);
@@ -214,3 +214,27 @@ export function contreMur(objet, angle, r, y = 0) {
 }
 
 export const placer = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+
+// ---------- Outils pour les pièces maîtresses (une par œuvre, voir ./pieces/) ----------
+// Socle cylindrique dont le dessus est à la hauteur h (les pièces sont posées au-dessus du cartel pour rester visibles)
+export function socle(THREE, P, h = 2, couleur, r = .5) {
+  const g = new THREE.Group();
+  g.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(r * .8, r * 1.3, h, 10), mat(THREE, couleur || P.marbre)), 0, h / 2, 0));
+  g.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 1.05, .08, 10), metal(THREE, P.or, { metalness: .4 })), 0, h + .04, 0));
+  return g;
+}
+// Oriente un mesh dont la géométrie pointe vers +z dans la direction dir (vecteur unitaire)
+export function orienter(m, d) { m.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), 0, 'YXZ'); return m; }
+// Texture rectangulaire dessinée au canvas 2D
+export function textureCanvas(THREE, w, h, dessin) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  dessin(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+// Directions réparties sur une sphère (spicules, nuages de points…)
+export const fibonacci = n => Array.from({ length: n }, (_, i) => {
+  const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+  return { x: Math.cos(a) * r, y, z: Math.sin(a) * r };
+});
+export const lisser = x => x * x * (3 - 2 * x);

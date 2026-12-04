@@ -1,6 +1,7 @@
 // Salle du Vivant : serre-laboratoire. Rotonde sous une verrière à armature blanche, plantes en pots,
 // paillasse avec verrerie, microscope, et une double hélice d'ADN qui tourne derrière le pupitre.
 import { rotonde, mat, metal, placer, anneau } from './commun.js';
+import { PIECES } from './pieces/vivant.js';
 
 // Ambiance de serre : lumière verte et dorée, fonte peinte, terre cuite, cartel vert profond
 export const config = P => ({
@@ -35,7 +36,7 @@ function solTomettes(c, n, P) {
   c.beginPath(); c.arc(m, m, 40, 0, 7); c.fillStyle = P.orClair; c.fill();
 }
 
-export function construire(THREE, P, { rayon: R, hauteur: H }) {
+export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
     rayon: R, hauteur: H, colonnes: 16, style: 'fonte', mur: '#eef3ea', plinthe: '#b97c5e', corniche: '#f4f7f2', filet: '#6f9a7c',
@@ -172,9 +173,19 @@ export function construire(THREE, P, { rayon: R, hauteur: H }) {
     placer(new THREE.PointLight('#ffe2b0', 10, 0, 2), 0, 3, 3.2)
   );
 
+  // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---
+  const piece = PIECES[oeuvre?.id]?.(THREE, P);
+  if (piece) {
+    adn.visible = false;
+    piece.objet.position.set(0, 0, -3.3);
+    scene.add(piece.objet);
+    if (piece.decor) scene.add(piece.decor);
+  }
+
   return {
     scene,
     animer(t) {
+      piece?.animer?.(t);
       helice.rotation.y = t * .4;
       nenuphars.forEach((n, i) => { n.rotation.z = Math.sin(t * .3 + i) * .3; });
       suspensions.forEach((g, i) => { g.rotation.y = Math.sin(t * .4 + i) * .15; });

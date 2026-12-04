@@ -1,5 +1,5 @@
 // Moteur 3D des salles (chargé dynamiquement au premier clic sur une porte, avec Three.js).
-// Une scène par aile (modèle partagé), remplie avec l'œuvre cliquée sur le pupitre central.
+// Une architecture par aile ; chaque œuvre y ajoute sa pièce maîtresse (./pieces/) et son cartel sur le pupitre.
 // Regard limité : glisser (souris / doigt) ou flèches du clavier. 60 fps visés : low-poly, pas d'ombres,
 // pixel ratio plafonné, rendu en pause quand l'onglet est masqué.
 import * as THREE from '/vendor/three-musee.js';
@@ -29,10 +29,14 @@ export async function monter(conteneur, { oeuvre, salle, reduit }) {
 
   const scene = new THREE.Scene();
   // Ambiance propre à chaque salle : couleur de fond, brouillard, style du cartel et du pupitre
-  const cfg = typeof mod.config === 'function' ? mod.config(P) : mod.config;
+  const base = typeof mod.config === 'function' ? mod.config(P) : mod.config;
+  // L'œuvre peut ajuster l'ambiance de la salle (ex. récifs : sous l'eau ; Nuit de l'Info : pénombre)
+  const amb = mod.ambiances?.[oeuvre.id]?.(P) || {};
+  const cfg = { ...base, ...amb, cartel: { ...base.cartel, ...amb.cartel }, pupitre: { ...base.pupitre, ...amb.pupitre } };
   scene.background = new THREE.Color(cfg.ciel || cfg.fond || P.pierre);
   if (cfg.brouillard) scene.fog = new THREE.Fog(...cfg.brouillard);
-  const salle3d = mod.construire(THREE, P, cfg);
+  const salle3d = mod.construire(THREE, P, cfg, oeuvre);
+  if (cfg.intensite) salle3d.scene.traverse(o => { if (o.isLight && !o.userData.piece) o.intensity *= cfg.intensite; });
   scene.add(salle3d.scene);
   const lutrin = pupitre(THREE, P, await texturePupitre(THREE, P, { oeuvre, salle, style: cfg.cartel }), cfg.pupitre);
   lutrin.position.z = POS_PUPITRE;
@@ -41,7 +45,7 @@ export async function monter(conteneur, { oeuvre, salle, reduit }) {
   // --- Caméra « à hauteur d'œil », recule selon le format d'écran pour que le cartel reste lisible ---
   const camera = new THREE.PerspectiveCamera(52, 1, .1, 100);
   const cible = new THREE.Vector3(0, CARTEL.y + .1, POS_PUPITRE);
-  const oeil = new THREE.Vector3(0, 1.75, 0);
+  const oeil = new THREE.Vector3(0, 2.25, 0);   // on regarde par-dessus le pupitre : la pièce maîtresse reste visible
   let pitch0 = 0;
   function cadrer(w, h) {
     camera.aspect = w / h;

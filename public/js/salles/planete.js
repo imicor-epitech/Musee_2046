@@ -2,6 +2,8 @@
 // tables de cartes, cartes murales encadrées, éoliennes miniatures, coupole à caissons.
 // Les continents sont imaginaires et stylisés (aucune carte réelle n'est reproduite).
 import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
+import { PIECES, AMBIANCES } from './pieces/planete.js';
+export const ambiances = AMBIANCES;
 
 // Ambiance de cabinet de cartographe : salle octogonale, lambris de bois, voûte peinte en ciel, cartel parchemin
 export const config = P => ({
@@ -59,7 +61,7 @@ function textureCarte(THREE, P, graine = 1) {
   return t;
 }
 
-export function construire(THREE, P, { rayon: R, hauteur: H }) {
+export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
     rayon: R, hauteur: H, colonnes: 8, segments: 8, style: 'pilastre', mur: '#e4ecf0', plinthe: '#5e4129',
@@ -133,9 +135,19 @@ export function construire(THREE, P, { rayon: R, hauteur: H }) {
     placer(new THREE.PointLight(P.salle, 4, 0, 2), 0, 5.5, -6.5)
   );
 
+  // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---
+  const piece = PIECES[oeuvre?.id]?.(THREE, P);
+  if (piece) {
+    globe.visible = false;
+    piece.objet.position.set(0, 0, -3.3);
+    scene.add(piece.objet);
+    if (piece.decor) scene.add(piece.decor);
+  }
+
   return {
     scene,
     animer(t) {
+      piece?.animer?.(t);
       sphere.rotation.y = t * .18;
       helices.forEach((h, i) => { h.rotation.z = t * (2.2 + i * .6); });
     }
