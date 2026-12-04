@@ -45,9 +45,22 @@ window.PinguGame = (() => {
     // 5 fragments répartis du haut vers le bas de la page, posés sur des plateformes
     const tops = rects.filter(r => r.type !== 'ice' && r.w > 60).sort((a, b) => a.y - b.y);
     fragments.forEach(f => f.el.remove()); fragments = [];
+    // Un fragment n'est posé que là où Pingu peut se tenir debout (aucun bloc solide, ex. une année, dans l'espace de Pingu)
+    const solids = rects.filter(r => r.type === 'solid');
+    const free = (x, top) => !solids.some(s => x - 7 < s.x + s.w && x + 33 > s.x && top - H < s.y + s.h && top > s.y);
     for (let i = 0; i < 5; i++) {
-      const r = tops[Math.floor((i + 0.5) / 5 * tops.length)];
-      const f = { x: r.x + r.w * (0.2 + Math.random() * 0.6), y: r.y - 34, el: makeEl('fragment'), got: false };
+      const start = Math.floor((i + 0.5) / 5 * tops.length);
+      let spot = null;
+      for (let k = 0; k < tops.length && !spot; k++) {
+        const r = tops[(start + k) % tops.length];
+        if (fragments.some(f => Math.abs(f.y - (r.y - 34)) < 1 && Math.abs(f.x - r.x) < r.w)) continue;   // une seule étoile par plateforme
+        for (let t = 0; t < 8 && !spot; t++) {
+          const x = r.x + r.w * (0.2 + Math.random() * 0.6);
+          if (free(x, r.y)) spot = { x, y: r.y - 34 };
+        }
+      }
+      if (!spot) continue;
+      const f = { ...spot, el: makeEl('fragment'), got: false };
       place(f.el, f.x, f.y); fragments.push(f);
     }
     // Glitchs temporels qui patrouillent sur les grandes plateformes
@@ -89,7 +102,18 @@ window.PinguGame = (() => {
 
   const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-  function step() {
+  // Physique à pas fixe (60 pas/s) : même vitesse de jeu sur un écran 60 Hz, 120 Hz ou 144 Hz
+  const STEP_MS = 1000 / 60;
+  let lastT = 0, acc = 0;
+  function step(ts) {
+    if (!on) return;
+    if (!lastT) lastT = ts;
+    acc += Math.min(100, ts - lastT); lastT = ts;
+    while (acc >= STEP_MS) { acc -= STEP_MS; if (!tick()) return; }
+    raf = requestAnimationFrame(step);
+  }
+
+  function tick() {
     frame++;
     if (frame % 30 === 0) scan();                // le niveau suit les changements de la page
     const docW = document.documentElement.scrollWidth, docH = document.documentElement.scrollHeight;
@@ -147,8 +171,8 @@ window.PinguGame = (() => {
     // Fragments
     for (const f of fragments) {
       if (!f.got && overlap({ x: p.x, y: p.y, w: W, h: H }, { x: f.x, y: f.y, w: 26, h: 26 })) {
-        f.got = true; f.el.remove(); collected++; updateHud(); say(STORY[collected]);
-        if (collected === 5) {
+        f.got = true; f.el.remove(); collected++; updateHud(); say(STORY[fragments.every(x => x.got) ? 5 : Math.min(collected, 4)]);
+        if (fragments.every(x => x.got)) {
           const ft = docRect(document.querySelector('footer'));
           portal = { x: ft.x + ft.w / 2 - 30, y: ft.y - 80, el: makeEl('portal') };
           place(portal.el, portal.x, portal.y);
@@ -184,14 +208,14 @@ window.PinguGame = (() => {
       return s.life > 0;
     });
     // Portail
-    if (portal && overlap({ x: p.x, y: p.y, w: W, h: H }, { x: portal.x, y: portal.y, w: 60, h: 80 })) return win();
+    if (portal && overlap({ x: p.x, y: p.y, w: W, h: H }, { x: portal.x, y: portal.y, w: 60, h: 80 })) { win(); return false; }
 
     if (invul > 0) { invul--; p.el.style.opacity = invul % 10 < 5 ? 0.4 : 1; } else p.el.style.opacity = 1;
     p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
     // Caméra : la page défile pour suivre Pingu
     const wantY = p.y - innerHeight * 0.45;
     if (Math.abs(wantY - scrollY) > 4) scrollTo({ top: scrollY + (wantY - scrollY) * 0.12, behavior: 'instant' });
-    raf = requestAnimationFrame(step);
+    return true;
   }
 
   function freezeWord(el) {
@@ -239,6 +263,7 @@ window.PinguGame = (() => {
     hud('pg-quit').onclick = stop;
     setup();
     say(STORY[0] + ' Flèches pour bouger, Espace pour sauter, X pour la neige, ↑ sur une liste pour grimper.');
+    lastT = 0; acc = 0;
     raf = requestAnimationFrame(step);
   }
 

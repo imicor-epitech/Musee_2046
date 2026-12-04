@@ -6,7 +6,8 @@
   const $ = id => document.getElementById(id);
   const input = $('q'), messagesEl = $('answer'), state = $('ai-state'), sendBtn = $('ask');
   const panel = $('copilote'), closeBtn = $('copilot-close');
-  let iaDispo = false;
+  let iaServeur = false;              // l'IA est configurée côté serveur (on la retente à chaque message)
+  let lastOeuvre = null;              // dernière œuvre évoquée : sert aux questions de suite en mode hors ligne
   let lastOpener = null;
   const history = [];
 
@@ -32,7 +33,6 @@
   });
 
   function setState(on, text) {
-    iaDispo = on;
     state.querySelector('.dot').className = `dot ${on ? 'on' : 'off'}`;
     state.lastChild.textContent = ` ${text}`;
   }
@@ -42,7 +42,7 @@
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     })
-    .then(s => s.ia
+    .then(s => (iaServeur = Boolean(s.ia))
       ? setState(true, 'En ligne')
       : setState(false, 'Hors ligne : réponses limitées'))
     .catch(() => setState(false, 'Hors ligne : réponses limitées'));
@@ -56,13 +56,34 @@
     societe: ['inclusion', 'accessibilite', 'savoir', 'education', 'collectif', 'signes', 'sourd']
   };
 
+  // Mots trop courants pour identifier une œuvre (sinon « réel » trouve « temps réel »…)
+  const STOP = new Set(['reel', 'reelle', 'vrai', 'vraie', 'vraiment', 'fictif', 'fictive', 'fiction', 'existe', 'imagine', 'imaginee',
+    'parle', 'parler', 'moi', 'est', 'cest', 'quoi', 'quel', 'quelle', 'quand', 'comment', 'pourquoi', 'plus', 'detail', 'details',
+    'dire', 'peux', 'veux', 'savoir', 'cette', 'cela', 'celle', 'celui', 'sont', 'avec', 'dans', 'pour', 'elle', 'elles', 'merci', 'oeuvre']);
+  const FOLLOW = /\b(c'?est|elle|il|ca|cette|cet|celle|celui|reel|reelle|vrai|vraie|existe|fictif|fictive|invente|imagine|plus|details?|quand|annee|salle|combien|duree|accessible)\b/;
+
+  function describe(o, q, data) {
+    const salle = data.salles.find(s => s.id === o.salle)?.nom || o.salle;
+    if (/\b(reel|reelle|vrai|vraie|existe|fictif|fictive|invente|imagine|fiction)\b/.test(q)) {
+      return o.reel
+        ? `Oui : ${o.titre} (${o.annee}) est une réussite bien réelle, exposée dans la ${salle}.`
+        : `Non : ${o.titre} (${o.annee}) est un souvenir du futur, une œuvre imaginée. C'est de la fiction, pas un fait.`;
+    }
+    if (/\b(quand|annee|date)\b/.test(q)) return `${o.titre} date de ${o.annee}${o.reel ? '' : ' (dans le futur imaginé par le musée)'}.`;
+    if (/\b(salle|ou|trouver)\b/.test(q)) return `${o.titre} est exposée dans la ${salle}, comptez environ ${o.duree} min.`;
+    if (/\b(accessible|accessibilite|handicap|sourd|aveugle|lsf|audio)\b/.test(q)) {
+      return `${o.titre} est accessible avec : ${o.acces.map(a => ({ audio: 'audiodescription', tactile: 'parcours tactile', lsf: 'LSF' }[a] || a)).join(', ')}.`;
+    }
+    return `${o.titre} (${o.annee}, ${o.reel ? 'réel' : 'souvenir du futur, donc fictif'}) : ${o.resume}`;
+  }
+
   function localGuide(question, data) {
     const q = norm(question);
     if (/^(bonjour|salut|coucou|hello|bonsoir)\b/.test(q)) {
       return 'Bonjour ! Je suis en mode hors ligne, donc mes réponses sont limitées. Tu peux me demander des informations sur les œuvres du musée.';
     }
 
-    const words = q.split(/[^a-z0-9]+/).filter(word => word.length > 3);
+    const words = q.split(/[^a-z0-9]+/).filter(word => word.length > 3 && !STOP.has(word));
     const themes = Object.values(SYN).filter(terms => terms.some(term => q.includes(term))).flat();
     const related = data.oeuvres.map(oeuvre => {
       const text = norm([oeuvre.titre, oeuvre.resume, oeuvre.tags.join(' '), oeuvre.salle].join(' '));
@@ -71,11 +92,15 @@
       return { oeuvre, score };
     }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
 
+    // Question de suite (« Est-ce que c'est réel ? ») sans nouvelle œuvre : on reste sur la précédente
+    if (!related.length && lastOeuvre && FOLLOW.test(q)) return describe(lastOeuvre, q, data);
     if (!related.length) {
       return 'Je suis en mode hors ligne, alors je ne peux pas répondre à cette question. Essaie de me parler d’une œuvre, de l’espace, de la santé ou du climat.';
     }
-    const oeuvre = related[0].oeuvre;
-    return `En mode hors ligne, je peux seulement m’appuyer sur le catalogue. ${oeuvre.titre} (${oeuvre.annee}) : ${oeuvre.resume} Tu veux en savoir plus ?`;
+    lastOeuvre = related[0].oeuvre;
+    const reponse = describe(lastOeuvre, q, data);
+    const autres = related.slice(1).map(r => r.oeuvre.titre);
+    return `${reponse}${autres.length ? ` Sur le même thème : ${autres.join(', ')}.` : ''} (Mode hors ligne : je m’appuie seulement sur le catalogue.)`;
   }
 
   function addMessage(role, text) {
@@ -107,7 +132,7 @@
       await statusReady;
       const data = await Musee.load();
       let reply = '';
-      if (iaDispo) {
+      if (iaServeur) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 15000);
         try {
@@ -121,8 +146,10 @@
           const result = await response.json();
           if (typeof result.reply !== 'string' || !result.reply.trim()) throw new Error('Réponse vide');
           reply = result.reply.trim();
+          setState(true, 'En ligne');
         } catch (error) {
-          setState(false, 'Hors ligne : réponses limitées');
+          // Échec ponctuel : réponse de secours pour ce message, l'IA sera retentée au suivant
+          setState(false, 'Connexion instable : réponse de secours');
         } finally {
           clearTimeout(timer);
         }

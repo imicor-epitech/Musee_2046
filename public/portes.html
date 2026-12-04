@@ -36,6 +36,15 @@
         <div class="hud" id="hud" aria-live="off"></div>
         <p class="effects" id="effects" role="status" aria-live="polite"></p>
         <canvas id="game" class="game" tabindex="0" aria-label="Labyrinthe du jeu. Déplacement avec les flèches, tir avec Espace."></canvas>
+        <div class="portes-touch" aria-hidden="true">
+          <div class="pad">
+            <button type="button" class="up" data-k="ArrowUp" tabindex="-1">▲</button>
+            <button type="button" class="left" data-k="ArrowLeft" tabindex="-1">◀</button>
+            <button type="button" class="down" data-k="ArrowDown" tabindex="-1">▼</button>
+            <button type="button" class="right" data-k="ArrowRight" tabindex="-1">▶</button>
+          </div>
+          <button type="button" class="fire" data-k="Space" tabindex="-1">⚡ Tir</button>
+        </div>
 
         <div id="menu" class="panel">
           <h2>Nouvelle partie</h2>
@@ -77,9 +86,9 @@
       <h2 id="aide-titre">Comment jouer</h2>
       <ul>
         <li><strong>But</strong> : atteindre la case dorée <strong>2046</strong> (en bas à droite) en 3 minutes, avec le plus de points possible. Bonus de sortie : 200 points, plus 2 points par seconde restante.</li>
-        <li><strong>Commandes solo</strong> : flèches ou ZQSD/WASD pour se déplacer, <kbd>Espace</kbd> ou <kbd>Entrée</kbd> pour tirer, <kbd>P</kbd> pause, <kbd>M</kbd> son.</li>
+        <li><strong>Commandes solo</strong> : flèches ou ZQSD/WASD pour se déplacer, <kbd>Espace</kbd> ou <kbd>Entrée</kbd> pour tirer, <kbd>P</kbd> pause, <kbd>M</kbd> son. Sur téléphone ou tablette : croix directionnelle et bouton de tir sous le labyrinthe.</li>
         <li><strong>Duo</strong> : joueur 1 aux flèches avec <kbd>Entrée</kbd>, joueur 2 en ZQSD/WASD avec <kbd>Espace</kbd>. Toucher l'autre joueur rapporte 30 points et l'immobilise 1 s.</li>
-        <li><strong>Portes</strong> : chacune a 3 effets possibles et en change toutes les 15 secondes. L'icône montre l'effet actuel, sauf sur les portes grises « ? » qui ne révèlent rien. Une même porte ne se déclenche qu'une fois toutes les 3 s.</li>
+        <li><strong>Portes</strong> : chacune a 3 effets possibles et en change toutes les 15 secondes. L'icône montre l'effet actuel, sauf sur les portes grises « ? » qui ne révèlent rien. Une porte se déclenche quand on y entre (rester dessus ne rapporte rien), et au plus une fois toutes les 3 s.</li>
         <li><strong>Vitrines fissurées</strong> : un tir laser les détruit (+5). Certaines sont fausses : le laser ricoche, vous êtes sonné et perdez 5 secondes.</li>
         <li><strong>Bots</strong> : les gardiens tirent dès qu'ils vous voient dans un couloir droit (−20). Un bot abattu rapporte 40.</li>
         <li><strong>Séquences secrètes</strong> : il y en a plusieurs… Essayez de traverser les époques dans l'ordre.</li>

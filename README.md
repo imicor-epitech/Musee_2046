@@ -34,7 +34,7 @@ npm start                              # http://localhost:3000
 
 > Sur l'offre gratuite, Render met le service en veille après 15 min d'inactivité (environ 30 s de réveil) et les classements sont remis à zéro à chaque redémarrage. Ouvrez le site quelques minutes avant l'évaluation.
 
-Variables facultatives : `AI_API_URL` (toute API compatible OpenAI), `AI_MODEL` (par défaut `llama-3.3-70b-versatile`).
+Variables facultatives : `AI_API_URL` (toute API compatible OpenAI), `AI_MODEL` (par défaut `llama-3.3-70b-versatile`), `TRUST_PROXY_HOPS` (nombre de proxys devant l'appli : essayer `1`, puis vérifier que le champ `ip` de `/api/status` affiche bien votre IP publique ; le limiteur de débit ne peut alors plus être contourné en falsifiant `X-Forwarded-For`).
 
 ---
 
@@ -44,8 +44,8 @@ Variables facultatives : `AI_API_URL` (toute API compatible OpenAI), `AI_MODEL` 
 
 - Accessible sur la page d'accueil dans une fenêtre flottante, ouvrable depuis le bouton en bas à droite ou depuis le bouton du bandeau d'accueil.
 - **Interface** : une seule zone de message, sans réglages ni questionnaire. Entrée envoie le message ; Maj+Entrée ajoute une ligne. Le Guide garde le fil de la discussion pendant la visite de la page.
-- **Sécurité et confidentialité** : le navigateur appelle `/api/copilot`, jamais directement l'API IA. Le serveur limite le débit à 20 requêtes par 10 min et par IP, chaque message visiteur à 400 caractères, l'historique envoyé à 9 messages et l'appel IA à 12 s. La clé reste côté serveur, les échanges ne sont pas stockés.
-- **Mode hors ligne** : si l'IA est indisponible, le Guide propose des œuvres en fonction de quelques mots-clés.
+- **Sécurité et confidentialité** : le navigateur appelle `/api/copilot`, jamais directement l'API IA. Le serveur limite le débit à 30 requêtes par 10 min et par IP, chaque message visiteur à 400 caractères, l'historique envoyé à 9 messages et l'appel IA à 12 s. La clé reste côté serveur, les échanges ne sont pas stockés.
+- **Mode hors ligne** : si l'IA est indisponible, le Guide répond à partir du catalogue (mots-clés) et garde en tête la dernière œuvre évoquée, pour répondre à « Est-ce que c'est réel ? », « Dans quelle salle ? »… L'IA est retentée à chaque nouveau message.
 - **Sobriété** : un appel IA par message, réponse limitée à 250 tokens ; seul le contexte récent est renvoyé.
 - **Limites** : il connaît le catalogue du musée, signale les œuvres fictives et redirige les questions très éloignées du musée.
 - **Accessibilité** : utilisation au clavier, labels, zone `aria-live`, focus visible et respect de `prefers-reduced-motion`.
@@ -62,8 +62,10 @@ Variables facultatives : `AI_API_URL` (toute API compatible OpenAI), `AI_MODEL` 
 - **15 effets** : +50, −30, commandes inversées, points inversés, téléportation, turbo, ralenti, laser triple, laser rebondissant, son surprise, brouillard, chrono gelé, bouclier (accessoire), chapeau (accessoire, +25), perte des commandes.
 - **Murs** : les vitrines fissurées se détruisent au laser (+5) pour créer des raccourcis. Certaines sont **fausses** et ont exactement la même apparence : le tir ricoche, le joueur est sonné et perd 5 s.
 - **Classements serveur** : score, nombre de portes, meilleur temps de sortie (top 15). Statistiques de fin de partie : score, portes, tirs, actions (appuis de touches).
+- **Anti-triche** : chaque partie classée reçoit un jeton du serveur au lancement (`/api/partie`). Un score n'est accepté qu'avec ce jeton, une seule fois par joueur, et s'il est cohérent avec le temps réellement écoulé (temps de sortie minimal, nombre de portes et score plafonnés). Une porte ne se déclenche qu'en y entrant : rester dessus ne rapporte rien.
 - **Modes** : Solo, **Bots gardiens** (3 bots qui patrouillent et tirent en ligne de mire), **Duo local** (flèches + Entrée / ZQSD + Espace).
-- **Vue visiteur** `/live` : les positions en direct, transmises en Server-Sent Events.
+- **Mobile** : croix directionnelle et bouton de tir tactiles sous le labyrinthe. Le jeu tourne à la même vitesse sur un écran 60 Hz ou 120 Hz.
+- **Vue visiteur** `/live` : les positions en direct (4 fois par seconde), transmises en Server-Sent Events.
 - Musique et bruitages **synthétisés en direct avec WebAudio** (aucun fichier, libres de droits).
 
 ### Séquences et actions cachées (pour le jury)
@@ -71,10 +73,10 @@ Variables facultatives : `AI_API_URL` (toute API compatible OpenAI), `AI_MODEL` 
 | Déclencheur | Effet |
 |---|---|
 | Traverser 3 portes d'époques consécutives dans l'ordre : 2006 → 2016 → 2026 **ou** 2026 → 2036 → 2046 | « Chronologie respectée » : +150 |
-| Traverser 3 portes de la **même** époque d'affilée | « Boucle temporelle » : toutes les portes « ? » et les fausses vitrines (en rouge) sont révélées pendant 20 s |
+| Traverser 3 portes **différentes** de la **même** époque d'affilée | « Boucle temporelle » : toutes les portes « ? » et les fausses vitrines (en rouge) sont révélées pendant 20 s |
 | Portes 2046 → 2036 → 2026 → 2016 d'affilée | « Retour vers le passé » : 20 s rendues au chrono |
 | 5 portes en moins de 12 s | « Rush temporel » : points ×2 pendant 15 s |
-| Code Konami ↑ ↑ ↓ ↓ ← → ← → B A | « Mode 2046 » : laser arc-en-ciel qui détruit **tous** les murs pendant 10 s |
+| Code Konami ↑ ↑ ↓ ↓ ← → ← → B A (AZERTY ou QWERTY) | « Mode 2046 » : laser arc-en-ciel qui détruit **tous** les murs pendant 10 s |
 | Taper `redbull` en jeu | « Red Bull donne des ailes » : vitesse ×1,6 pendant 10 s |
 | Une porte « ? » traversée | Elle révèle définitivement son époque |
 
@@ -135,7 +137,7 @@ Techniques utilisées :
 - **Décor du labyrinthe mis en cache** dans un canvas hors écran, redessiné seulement quand un mur change ; particules et lasers filtrés à chaque image (aucune accumulation).
 - **Pas de fuite** : le jeu Pingu retire tous ses éléments et écouteurs à la sortie ; le HUD n'est réécrit que s'il change.
 - **Données sobres** : collection en JSON de 7 Ko, mise en cache HTTP 1 h ; Server-Sent Events au lieu d'une bibliothèque WebSocket.
-- **Copilote sans historique** : pas de conversation qui grossit en mémoire.
+- **Copilote à mémoire bornée** : seuls les 9 derniers messages sont envoyés au serveur ; rien n'est stocké côté serveur.
 
 ---
 

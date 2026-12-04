@@ -51,7 +51,7 @@ window.PortesCore = (() => {
       g[y][x] = DOOR;
       const fx = [];
       while (fx.length < 3) { const e = EFFECTS[Math.floor(r() * EFFECTS.length)]; if (!fx.includes(e)) fx.push(e); }
-      doors.set(x + ',' + y, { x, y, era: Math.floor(r() * ERAS.length), seed: Math.floor(r() * 3), hidden: r() < 0.35, effects: fx, last: [0, 0] });
+      doors.set(x + ',' + y, { x, y, era: Math.floor(r() * ERAS.length), seed: Math.floor(r() * 3), hidden: r() < 0.35, effects: fx, last: [-99, -99] });
     }
     g[ROWS - 2][COLS - 2] = EXIT;
     return { g, doors, seed };

@@ -41,7 +41,7 @@
         <tr><th scope="row">Données envoyées à l'IA</th><td>Les messages récents (400 caractères maximum par message visiteur) et le catalogue public des œuvres. Aucun réglage de visite, cookie ou identifiant n'est transmis.</td></tr>
         <tr><th scope="row">Données conservées</th><td>Aucune. Le serveur ne stocke ni les questions ni les réponses. Il compte seulement le nombre de requêtes par adresse IP, en mémoire et pendant 10 minutes, pour limiter les abus.</td></tr>
         <tr><th scope="row">Sobriété</th><td>Réponse limitée à 250 tokens, température 0,4 ; seul le contexte récent est envoyé.</td></tr>
-        <tr><th scope="row">Sécurité</th><td>La clé API reste dans une variable d'environnement du serveur. Le débit est limité à 20 demandes par tranche de 10 minutes et par IP. L'appel IA est coupé après 12 s. La Content-Security-Policy interdit tout script externe.</td></tr>
+        <tr><th scope="row">Sécurité</th><td>La clé API reste dans une variable d'environnement du serveur. Le débit est limité à 30 demandes par tranche de 10 minutes et par IP. L'appel IA est coupé après 12 s. La Content-Security-Policy interdit tout script externe.</td></tr>
       </tbody>
     </table>
 

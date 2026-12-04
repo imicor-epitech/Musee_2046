@@ -3,6 +3,7 @@
 'use strict';
 try { process.loadEnvFile(); } catch { /* pas de fichier .env : variables d'environnement de l'hébergeur */ }
 const express = require('express');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -21,6 +22,11 @@ const collection = JSON.parse(fs.readFileSync(path.join(__dirname, 'public/data/
 
 const app = express();
 app.disable('x-powered-by');
+// IP du client pour le limiteur de débit. Par défaut, on fait confiance à X-Forwarded-For (falsifiable).
+// Mettre TRUST_PROXY_HOPS au nombre de proxys devant l'appli (vérifier avec /api/status que « ip » est bien la vôtre)
+// pour que l'IP ne soit plus falsifiable.
+const HOPS = parseInt(process.env.TRUST_PROXY_HOPS, 10);
+app.set('trust proxy', Number.isInteger(HOPS) && HOPS > 0 ? HOPS : true);
 app.use(express.json({ limit: '32kb' }));
 
 // En-têtes de sécurité : aucune ressource externe, aucun script inline autorisé
@@ -46,7 +52,7 @@ function rateLimiter(max, windowMs) {
   const hits = new Map();
   setInterval(() => hits.clear(), windowMs).unref();
   return (req, res, next) => {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    const ip = req.ip;
     const n = (hits.get(ip) || 0) + 1;
     hits.set(ip, n);
     if (n > max) return res.status(429).json({ erreur: 'Trop de requêtes, réessayez dans quelques minutes.', degrade: true });
@@ -73,10 +79,10 @@ function clean(s, max) {
 }
 
 app.get('/api/status', (req, res) => {
-  res.json({ ia: Boolean(AI_KEY), modele: AI_KEY ? AI_MODEL : null });
+  res.json({ ia: Boolean(AI_KEY), modele: AI_KEY ? AI_MODEL : null, ip: req.ip });
 });
 
-app.post('/api/copilot', rateLimiter(20, 10 * 60 * 1000), async (req, res) => {
+app.post('/api/copilot', rateLimiter(30, 10 * 60 * 1000), async (req, res) => {
   const rawMessages = req.body?.messages;
   if (!Array.isArray(rawMessages) || rawMessages.length === 0 || rawMessages.length > CHAT_HISTORY_LIMIT) {
     return res.status(400).json({ erreur: 'Historique de discussion invalide.' });
@@ -149,8 +155,35 @@ const BOARDS = {
 
 app.get('/api/scores', (req, res) => res.json(scores));
 
+// Anti-triche : chaque partie classée reçoit un jeton du serveur au lancement.
+// Un score n'est accepté qu'avec un jeton valide, utilisé au plus une fois par joueur,
+// et seulement si le temps réellement écoulé depuis le lancement est cohérent avec le temps annoncé.
+const DUREE_PARTIE = 180, TEMPS_MIN_SORTIE = 3;
+const parties = new Map();                       // jeton -> { debut, restants }
+setInterval(() => {
+  const limite = Date.now() - 15 * 60 * 1000;
+  for (const [j, p] of parties) if (p.debut < limite) parties.delete(j);
+}, 60 * 1000).unref();
+
+app.post('/api/partie', rateLimiter(60, 10 * 60 * 1000), (req, res) => {
+  const jeton = crypto.randomBytes(12).toString('hex');
+  parties.set(jeton, { debut: Date.now(), restants: req.body?.mode === 'duo' ? 2 : 1 });
+  res.json({ jeton });
+});
+
+function scorePlausible(e, ecouleS) {
+  // (le temps de jeu peut être inférieur au temps réel : pause, chrono gelé, « retour vers le passé »)
+  if (e.sortie && (e.temps < TEMPS_MIN_SORTIE || ecouleS < TEMPS_MIN_SORTIE + 2)) return false;
+  if (e.portes > Math.ceil(ecouleS) + 3) return false;
+  // Bornes larges : bonus de sortie + portes (×2 et séquences comprises) + chaque tir (bot, joueur ou vitrine)
+  return e.score <= 600 + e.portes * 400 + e.tirs * 40;
+}
+
 app.post('/api/scores', rateLimiter(30, 10 * 60 * 1000), (req, res) => {
   const b = req.body || {};
+  const partie = parties.get(String(b.jeton || ''));
+  if (!partie || partie.restants <= 0) return res.status(403).json({ erreur: 'Partie inconnue ou déjà enregistrée.' });
+  const ecouleS = (Date.now() - partie.debut) / 1000;
   const pseudo = clean(b.pseudo, 16).replace(/[<>&"']/g, '');
   const entry = {
     pseudo: pseudo || 'Anonyme',
@@ -162,6 +195,8 @@ app.post('/api/scores', rateLimiter(30, 10 * 60 * 1000), (req, res) => {
     mode: ['solo', 'duo', 'bots'].includes(b.mode) ? b.mode : 'solo',
     date: new Date().toISOString()
   };
+  if (!scorePlausible(entry, Math.min(ecouleS, DUREE_PARTIE + 600))) return res.status(422).json({ erreur: 'Score refusé : partie incohérente.' });
+  if (--partie.restants <= 0) parties.delete(String(b.jeton));
   for (const [k, cmp] of Object.entries(BOARDS)) {
     if (k === 'temps' && !entry.sortie) continue;
     scores[k].push(entry);
@@ -199,6 +234,14 @@ setInterval(() => {
   for (const [id, s] of live) if (now - s.t > 15000) live.delete(id);
   const msg = `data: ${JSON.stringify([...live.values()])}\n\n`;
   for (const r of spectators) r.write(msg);
-}, 500).unref();
+}, 250).unref();
+
+// JSON invalide ou erreur inattendue : réponse courte, jamais de trace de pile envoyée au navigateur
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error('[serveur]', err);
+  res.status(status).json({ erreur: status === 400 ? 'Requête invalide.' : 'Erreur interne.' });
+});
 
 app.listen(PORT, () => console.log(`Musée 2046 en ligne sur http://localhost:${PORT} — IA ${AI_KEY ? 'active (' + AI_MODEL + ')' : 'désactivée (mode dégradé)'}`));

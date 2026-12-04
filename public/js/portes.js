@@ -9,11 +9,11 @@
   const bgx = bg.getContext('2d');
 
   const DUREE = 180;                 // secondes de jeu
-  const ICON = { plus: '➕', moins: '➖', inverse: '🔄', pointsInv: '🔃', tele: '🌀', turbo: '⚡', lent: '🐌', triple: '🔱', rebond: '🎱', son: '🔊', brouillard: '🌫️', gel: '⏸️', bouclier: '🛡️', chapeau: '🎩', derive: '🎲' };
+  const ICON = { plus: '➕', moins: '➖', inverse: '🔄', pointsInv: '🔃', tele: '🌀', turbo: '⚡', lent: '🐌', triple: '🔱', rebond: '🎱', son: '🔊', brouillard: '🌫️', gel: '⏸️', bouclier: '🛡️', chapeau: '🎩', derive: '🎲', ailes: '🥤', rainbow: '🌈' };
   const LABEL = { plus: '+50 points', moins: '−30 points', inverse: 'Commandes inversées !', pointsInv: 'Points inversés !', tele: 'Téléportation !', turbo: 'Turbo !', lent: 'Ralenti…', triple: 'Laser triple !', rebond: 'Laser rebondissant !', son: 'Son surprise', brouillard: 'Brouillard temporel', gel: 'Chrono gelé', bouclier: 'Accessoire : bouclier', chapeau: 'Accessoire : chapeau haut-de-forme (+25)', derive: 'Perte des commandes !' };
 
   let maze, players, bots, lasers, particles, state = 'menu', mode = 'solo', t0 = 0, elapsed = 0, frozenAcc = 0, lastTs = 0;
-  let revealUntil = 0, konami = [], typed = '', muted = false, liveId = Math.random().toString(36).slice(2, 10), lastLive = 0, shake = 0;
+  let jeton = null, revealUntil = 0, konami = [], typed = '', muted = false, liveId = Math.random().toString(36).slice(2, 10), lastLive = 0, shake = 0;
 
   // ---------- Audio (synthétisé : aucun fichier, libre de droits) ----------
   let ac = null, musicTimer = null;
@@ -58,7 +58,7 @@
     return {
       i, pseudo, x: 1.5 * T, y: (1.5 + i * 2) * T, dir: [1, 0], color: i ? '#ff8fab' : '#4cc9f0',
       score: 0, portes: 0, tirs: 0, clics: 0, fx: {}, shield: false, hat: false, stun: 0, cool: 0,
-      eras: [], doorTimes: [], mult: 1, multUntil: 0, sortie: false, temps: null
+      eras: [], doorIds: [], doorTimes: [], onDoor: null, mult: 1, multUntil: 0, sortie: false, temps: null
     };
   }
   const active = (p, k) => (p.fx[k] || 0) > elapsed;
@@ -77,6 +77,12 @@
     const p1 = ($('pseudo').value.trim() || 'Anonyme').slice(0, 16);
     const p2 = ($('pseudo2').value.trim() || 'Joueur 2').slice(0, 16);
     const seed = $('aleatoire').checked ? Math.floor(Math.random() * 1e9) : C.daySeed();
+    // Partie classée : le serveur délivre un jeton, exigé pour enregistrer le score (anti-triche)
+    jeton = null;
+    if (!$('aleatoire').checked) {
+      fetch('/api/partie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) })
+        .then(r => r.ok ? r.json() : null).then(d => { jeton = d?.jeton || null; }).catch(() => {});
+    }
     maze = C.generate(seed);
     players = mode === 'duo' ? [newPlayer(0, p1), newPlayer(1, p2)] : [newPlayer(0, p1)];
     bots = [];
@@ -155,13 +161,17 @@
     burst(d.x * T + T / 2, d.y * T + T / 2, ERAS[d.era].c);
     d.hidden = false;                                   // une fois traversée, elle révèle son époque
     // ---- Séquences cachées ----
+    // (les séquences exigent des portes différentes : impossible de les obtenir en faisant des allers-retours)
+    const id = d.x + ',' + d.y;
     p.eras.push(d.era); p.eras = p.eras.slice(-4);
-    p.doorTimes.push(now); p.doorTimes = p.doorTimes.filter(t => now - t < 12);
+    p.doorIds.push(id); p.doorIds = p.doorIds.slice(-4);
+    p.doorTimes.push({ t: now, id }); p.doorTimes = p.doorTimes.filter(x => now - x.t < 12);
     const last3 = p.eras.slice(-3).join('');
+    const distinct3 = new Set(p.doorIds.slice(-3)).size === 3;
     if (last3 === '012' || last3 === '234') secret(p, 'Chronologie respectée ! +150', () => addPoints(p, 150));
-    else if (p.eras.length >= 3 && p.eras.slice(-3).every(x => x === p.eras[p.eras.length - 1])) secret(p, 'Boucle temporelle : toutes les portes et les fausses vitrines sont révélées 20 s', () => { revealUntil = elapsed + 20; redrawBg(); });
+    else if (distinct3 && p.eras.length >= 3 && p.eras.slice(-3).every(x => x === p.eras[p.eras.length - 1])) secret(p, 'Boucle temporelle : toutes les portes et les fausses vitrines sont révélées 20 s', () => { revealUntil = elapsed + 20; redrawBg(); });
     else if (p.eras.slice(-4).join('') === '4321') secret(p, 'Retour vers le passé : chrono −20 s !', () => { frozenAcc += 20; });
-    if (p.doorTimes.length >= 5) { p.doorTimes = []; secret(p, 'Rush temporel : points ×2 pendant 15 s', () => { p.mult = 2; p.multUntil = elapsed + 15; }); }
+    if (new Set(p.doorTimes.map(x => x.id)).size >= 5) { p.doorTimes = []; secret(p, 'Rush temporel : points ×2 pendant 15 s', () => { p.mult = 2; p.multUntil = elapsed + 15; }); }
   }
 
   function secret(p, txt, fn) { fn(); SFX.secret(); announce('★ SÉQUENCE SECRÈTE ★ ' + txt); floatText(p.x, p.y - 30, '★ ' + txt.split(' ')[0], '#ffd43b'); }
@@ -207,7 +217,10 @@
       move(p, dx * speed, dy * speed);
       if (pressed(c.fire)) fire(p);
       const tx = Math.floor(p.x / T), ty = Math.floor(p.y / T), v = maze.g[ty][tx];
-      if (v === DOOR) crossDoor(p, maze.doors.get(tx + ',' + ty));
+      // Une porte se déclenche en y entrant : rester dessus ne rapporte rien, il faut en sortir puis revenir
+      const here = tx + ',' + ty;
+      if (v === DOOR && p.onDoor !== here) crossDoor(p, maze.doors.get(here));
+      p.onDoor = v === DOOR ? here : null;
       if (v === EXIT && !p.sortie) {
         p.sortie = true; p.temps = Math.round((elapsed - frozenAcc) * 10) / 10;
         addPoints(p, 200 + Math.round(DUREE - p.temps) * 2, 'sortie');
@@ -233,11 +246,12 @@
       }
     }
     // Lasers
+    const k = dt * 60;                 // vitesses exprimées « par image à 60 i/s » : même rendu sur un écran 120 Hz
     lasers = lasers.filter(l => {
       l.life -= dt;
       const steps = 3;
       for (let s = 0; s < steps; s++) {
-        l.x += l.vx / steps; l.y += l.vy / steps;
+        l.x += l.vx * k / steps; l.y += l.vy * k / steps;
         const tx = Math.floor(l.x / T), ty = Math.floor(l.y / T), v = tileAt(l.x, l.y);
         if (solid(v)) {
           const p = l.owner;
@@ -248,7 +262,7 @@
             else { p.stun = 1.2; frozenAcc -= 5; announce(`${p.pseudo} : fausse vitrine ! Ricochet, −5 secondes`); SFX.wall(); shake = 0.3; }
             return false;
           }
-          if (l.bounce > 0) { l.bounce--; l.x -= l.vx / steps; l.y -= l.vy / steps; if (solid(tileAt(l.x + l.vx, l.y))) l.vx = -l.vx; else l.vy = -l.vy; continue; }
+          if (l.bounce > 0) { l.bounce--; l.x -= l.vx * k / steps; l.y -= l.vy * k / steps; if (solid(tileAt(l.x + l.vx, l.y))) l.vx = -l.vx; else l.vy = -l.vy; continue; }
           if (!l.bot) SFX.wall();
           return false;
         }
@@ -345,7 +359,7 @@
     if (!fin && now - lastLive < 250) return;
     lastLive = now;
     const p = players[0];
-    fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+    fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: Boolean(fin),
       body: JSON.stringify({ id: liveId, pseudo: p.pseudo, x: p.x, y: p.y, score: p.score, portes: p.portes, seed: maze.seed, fin: Boolean(fin) }) }).catch(() => {});
   }
 
@@ -356,11 +370,12 @@
     const lines = players.map(p => `<li><strong>${esc(p.pseudo)}</strong> : ${p.score} points, ${p.portes} portes, ${p.tirs} tirs, ${p.clics} actions${p.sortie ? `, sortie en ${p.temps} s` : ''}</li>`).join('');
     $('end-text').innerHTML = `<p>${esc(msg)}</p><ul>${lines}</ul>${ranked ? '' : '<p class="notice">Labyrinthe aléatoire : score non classé.</p>'}`;
     $('end').showModal();
-    if (ranked) {
+    if (ranked && jeton) {
       for (const p of players) {
         await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pseudo: p.pseudo, score: p.score, portes: p.portes, temps: p.temps || 3600, tirs: p.tirs, sortie: p.sortie, mode }) }).catch(() => {});
+          body: JSON.stringify({ jeton, pseudo: p.pseudo, score: p.score, portes: p.portes, temps: p.temps || 3600, tirs: p.tirs, sortie: p.sortie, mode }) }).catch(() => {});
       }
+      jeton = null;
       loadBoards();
     }
   }
@@ -384,7 +399,8 @@
   setInterval(loadBoards, 30000);
 
   // ---------- Entrées ----------
-  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+  // Comparé sur e.key (le caractère tapé) et non e.code (la position physique) : marche en AZERTY comme en QWERTY
+  const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
   addEventListener('keydown', e => {
     if (e.target.matches('input[type="text"]')) return;
     if (state === 'play' || state === 'pause') {
@@ -393,14 +409,21 @@
       if (e.code === 'KeyP') { state = state === 'pause' ? 'play' : 'pause'; announce(state === 'pause' ? 'Pause' : 'Reprise'); }
       if (e.code === 'KeyM') { muted = !muted; announce(muted ? 'Son coupé' : 'Son activé'); }
       // Code Konami → Mode 2046 (laser arc-en-ciel qui traverse tout)
-      konami.push(e.code); konami = konami.slice(-10);
+      konami.push(e.key.toLowerCase()); konami = konami.slice(-10);
       if (konami.join() === KONAMI.join()) { players.forEach(p => { p.fx.rainbow = elapsed + 10; }); SFX.secret(); announce('★ MODE 2046 ★ Le laser arc-en-ciel détruit tous les murs pendant 10 s'); }
       // Taper « redbull » → des ailes (turbo 10 s)
-      typed = (typed + e.key.toLowerCase()).slice(-7);
+      if (e.key.length === 1) typed = (typed + e.key.toLowerCase()).slice(-7);
       if (typed === 'redbull') { players.forEach(p => { p.fx.ailes = elapsed + 10; }); SFX.secret(); announce('★ Red Bull donne des ailes ★ Vitesse ×1,6 pendant 10 s'); }
     }
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
+  // Commandes tactiles : chaque bouton simule la touche correspondante tant qu'il est appuyé
+  document.querySelectorAll('.portes-touch button').forEach(b => {
+    const set = v => e => { e.preventDefault(); keys[b.dataset.k] = v && state === 'play'; };
+    b.addEventListener('pointerdown', set(true));
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, set(false)));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
   addEventListener('blur', () => Object.keys(keys).forEach(k => { keys[k] = false; }));
   // Compteur d'actions (clics) : chaque appui de touche de jeu compte
   addEventListener('keydown', e => { if (state === 'play' && !e.repeat && players) players[0].clics++; });
