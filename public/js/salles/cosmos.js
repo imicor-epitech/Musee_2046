@@ -1,24 +1,25 @@
 // Salle du Cosmos : observatoire à coupole. Rotonde de marbre, coupole à nervures dorées
 // ouverte par une fente sur le ciel étoilé, grand télescope, planétaire (orrery) et sphère armillaire.
+import { T, alpha } from './theme3d.js';
 import { rotonde, mat, metal, placer, anneau } from './commun.js';
 import { PIECES } from './pieces/cosmos.js';
 
 // Ambiance nocturne : murs bleu nuit, sol en carte du ciel, cartel bleu nuit lettré d'or
 export const config = P => ({
-  rayon: 8, hauteur: 4, ciel: '#0b1633',
-  cartel: { fond: '#13254b', encre: '#f7f3ea', encre2: '#dfe3ee', accent: P.orClair, filet: P.or, bandeau: P.salle, veines: '#22355f' },
-  pupitre: { pied: '#24396a', socle: '#16264a', cadre: P.or }
+  rayon: 8, hauteur: 4, ciel: T['nuit-3'],
+  cartel: { fond: P.marine, encre: P.ivoire, encre2: T['clair-6'], accent: P.orClair, filet: P.or, bandeau: P.salle, veines: T['bleu-8'] },
+  pupitre: { pied: T['bleu-12'], socle: T['bleu-2'], cadre: P.or }
 });
 
 // Sol : ciel étoilé, constellations imaginaires, cercle gradué d'astrolabe
 function solCiel(c, n, P) {
   const m = n / 2;
-  const g = c.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, '#22356a'); g.addColorStop(1, '#0f1b3c');
+  const g = c.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, T['bleu-11']); g.addColorStop(1, T['nuit-8']);
   c.fillStyle = g; c.fillRect(0, 0, n, n);
   let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const etoiles = Array.from({ length: 260 }, () => [r() * n, r() * n, r()]);
-  etoiles.forEach(([x, y, k]) => { c.beginPath(); c.arc(x, y, k > .92 ? 3 : 1.3, 0, 7); c.fillStyle = k > .8 ? P.orClair : '#e8ecff'; c.fill(); });
-  c.strokeStyle = 'rgba(226,207,152,.45)'; c.lineWidth = 1.5;
+  etoiles.forEach(([x, y, k]) => { c.beginPath(); c.arc(x, y, k > .92 ? 3 : 1.3, 0, 7); c.fillStyle = k > .8 ? P.orClair : T['clair-23']; c.fill(); });
+  c.strokeStyle = alpha(P.orClair, .45); c.lineWidth = 1.5;
   for (let i = 0; i < 40; i += 4) { c.beginPath(); etoiles.slice(i, i + 4).forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
   anneau(c, m, 488, 18, P.or); anneau(c, m, 462, 2, P.orClair);
   for (let i = 0; i < 72; i++) {
@@ -36,15 +37,15 @@ function solCiel(c, n, P) {
 export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
-    rayon: R, hauteur: H, colonnes: 12, mur: '#1c2c58', plinthe: '#13254b', corniche: '#2b3f6b', filet: P.or,
-    colonneCouleur: '#e6e8f2', colonneAccent: P.or, sol: solCiel
+    rayon: R, hauteur: H, colonnes: 12, mur: T['bleu-6'], plinthe: P.marine, corniche: P.marine2, filet: P.or,
+    colonneCouleur: T['clair-11'], colonneAccent: P.or, sol: solCiel
   }));
 
   // --- Coupole : fente orientée vers le fond (-z), là où pointe le télescope ---
   const fente = .42;
   const coupole = new THREE.Mesh(
     new THREE.SphereGeometry(R, 40, 14, Math.PI * 1.5 + fente / 2, Math.PI * 2 - fente, 0, Math.PI / 2),
-    mat(THREE, '#16264a', { side: THREE.BackSide }));
+    mat(THREE, T['bleu-2'], { side: THREE.BackSide }));
   coupole.position.y = H;
   scene.add(coupole);
   // Étoiles peintes à l'or sur la coupole (hors de la fente)
@@ -71,7 +72,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
 
   // --- Ciel nocturne derrière la fente ---
   const ciel = new THREE.Group();
-  ciel.add(new THREE.Mesh(new THREE.SphereGeometry(40, 16, 10), new THREE.MeshBasicMaterial({ color: '#0b1633', side: THREE.BackSide })));
+  ciel.add(new THREE.Mesh(new THREE.SphereGeometry(40, 16, 10), new THREE.MeshBasicMaterial({ color: T['nuit-3'], side: THREE.BackSide })));
   const n = 1400, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const u = Math.random() * Math.PI * 2, v = Math.acos(Math.random() * .95);   // hémisphère supérieur
@@ -79,7 +80,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
     pos.set([Math.sin(v) * Math.cos(u) * r, Math.cos(v) * r + 2, Math.sin(v) * Math.sin(u) * r], i * 3);
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const etoiles = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#fff6dc', size: .32, sizeAttenuation: true }));
+  const etoiles = new THREE.Points(geo, new THREE.PointsMaterial({ color: T['clair-21'], size: .32, sizeAttenuation: true }));
   ciel.add(etoiles);
   scene.add(ciel);
 
@@ -129,9 +130,9 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
 
   // --- Lumières : clair de lune froid par la fente, lumière chaude sur le pupitre ---
   const lumieres = [
-    new THREE.HemisphereLight('#9fb0e0', '#1c2c58', .8),
-    placer(new THREE.DirectionalLight('#c9d4ff', 1.4), 0, 12, -9),
-    placer(new THREE.PointLight('#ffd9a0', 18, 0, 2), 0, 3.2, 3.2),
+    new THREE.HemisphereLight(T['bleu-17'], T['bleu-6'], .8),
+    placer(new THREE.DirectionalLight(T['clair-1'], 1.4), 0, 12, -9),
+    placer(new THREE.PointLight(T['sable-23'], 18, 0, 2), 0, 3.2, 3.2),
     placer(new THREE.PointLight(P.salle, 6, 0, 2), 0, 6, -4)
   ];
   scene.add(...lumieres);

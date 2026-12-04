@@ -1,32 +1,33 @@
 // Salle du Réseau : salle des machines. Baies de serveurs en arc (LED qui clignotent, un seul InstancedMesh),
 // console centrale avec écran, câbles au sol parcourus de « paquets », constellation de nœuds sous la coupole.
+import { T, alpha } from './theme3d.js';
 import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
 import { PIECES } from './pieces/reseau.js';
 
 // Ambiance de salle des machines : graphite et ocre, faux plancher, anneau de LED, cartel façon écran
 export const config = P => ({
-  rayon: 8, hauteur: 3.8, fond: '#1d2129', brouillard: ['#1d2129', 10, 24],
-  cartel: { fond: '#1b2130', encre: '#f3efe4', encre2: '#d7d9e0', accent: '#e2c77d', filet: P.salle, bandeau: P.salle, veines: '#232a3a' },
-  pupitre: { pied: '#2b313d', socle: '#1f242d', cadre: P.salle }
+  rayon: 8, hauteur: 3.8, fond: T['nuit-9'], brouillard: [T['nuit-9'], 10, 24],
+  cartel: { fond: T['nuit-10'], encre: T['clair-14'], encre2: T['gris-8'], accent: T['sable-14'], filet: P.salle, bandeau: P.salle, veines: T['bleu-3'] },
+  pupitre: { pied: T['bleu-5'], socle: T['nuit-11'], cadre: P.salle }
 });
 
 // Sol : faux plancher technique (dalles, dalles perforées) et pistes de circuit ocre depuis le centre
 function solTechnique(c, n, P) {
   const m = n / 2, d = 64;
-  c.fillStyle = '#262b34'; c.fillRect(0, 0, n, n);
+  c.fillStyle = T['bleu-1']; c.fillRect(0, 0, n, n);
   for (let y = 0; y < n; y += d) for (let x = 0; x < n; x += d) {
-    c.fillStyle = (x / d + y / d) % 2 ? '#353b47' : '#30353f'; c.fillRect(x + 2, y + 2, d - 4, d - 4);
-    if ((x * 7 + y * 3) % 5 === 0) { c.fillStyle = '#262b34'; for (let i = 10; i < d - 6; i += 9) for (let j = 10; j < d - 6; j += 9) c.fillRect(x + i, y + j, 3, 3); }
+    c.fillStyle = (x / d + y / d) % 2 ? T['bleu-10'] : T['bleu-7']; c.fillRect(x + 2, y + 2, d - 4, d - 4);
+    if ((x * 7 + y * 3) % 5 === 0) { c.fillStyle = T['bleu-1']; for (let i = 10; i < d - 6; i += 9) for (let j = 10; j < d - 6; j += 9) c.fillRect(x + i, y + j, 3, 3); }
   }
   c.strokeStyle = P.salle; c.lineWidth = 4; c.lineCap = 'round';
   for (let i = 0; i < 16; i++) {
     const a = i / 16 * Math.PI * 2, r1 = 120, r2 = 250 + (i % 3) * 70, coude = (i % 2 ? .18 : -.18);
     const p = (r, an) => [m + Math.cos(an) * r, m + Math.sin(an) * r];
     c.beginPath(); c.moveTo(...p(r1, a)); c.lineTo(...p(r2, a)); c.lineTo(...p(r2 + 60, a + coude)); c.stroke();
-    c.beginPath(); c.arc(...p(r2 + 60, a + coude), 9, 0, 7); c.fillStyle = '#e2c77d'; c.fill();
+    c.beginPath(); c.arc(...p(r2 + 60, a + coude), 9, 0, 7); c.fillStyle = T['sable-14']; c.fill();
   }
-  anneau(c, m, 120, 6, P.salle); anneau(c, m, 470, 8, P.salle); anneau(c, m, 490, 2, '#e2c77d');
-  c.beginPath(); c.arc(m, m, 70, 0, 7); c.fillStyle = '#1b2130'; c.fill(); anneau(c, m, 70, 3, '#e2c77d');
+  anneau(c, m, 120, 6, P.salle); anneau(c, m, 470, 8, P.salle); anneau(c, m, 490, 2, T['sable-14']);
+  c.beginPath(); c.arc(m, m, 70, 0, 7); c.fillStyle = T['nuit-10']; c.fill(); anneau(c, m, 70, 3, T['sable-14']);
 }
 
 function textureEcran(THREE, P) {
@@ -35,10 +36,10 @@ function textureEcran(THREE, P) {
   c.fillStyle = P.marine; c.fillRect(0, 0, W, H);
   // Graphe de réseau stylisé
   const pts = Array.from({ length: 14 }, (_, i) => [60 + (i * 97) % 400, 50 + (i * 61) % 220]);
-  c.strokeStyle = 'rgba(226,207,152,.55)'; c.lineWidth = 2;
+  c.strokeStyle = alpha(P.orClair, .55); c.lineWidth = 2;
   pts.forEach((p, i) => pts.slice(i + 1).forEach(q => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 150) { c.beginPath(); c.moveTo(...p); c.lineTo(...q); c.stroke(); } }));
-  pts.forEach(([x, y], i) => { c.beginPath(); c.arc(x, y, i % 4 ? 6 : 10, 0, Math.PI * 2); c.fillStyle = i % 4 ? '#e2cf98' : '#7fe0a8'; c.fill(); });
-  c.fillStyle = 'rgba(226,207,152,.8)'; c.font = '600 18px ui-monospace, Menlo, monospace';
+  pts.forEach(([x, y], i) => { c.beginPath(); c.arc(x, y, i % 4 ? 6 : 10, 0, Math.PI * 2); c.fillStyle = i % 4 ? P.orClair : T['vegetal-11']; c.fill(); });
+  c.fillStyle = alpha(P.orClair, .8); c.font = '600 18px ui-monospace, Menlo, monospace';
   c.fillText('> paquets acheminés : 2006 → 2046', 18, H - 18);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -47,21 +48,21 @@ function textureEcran(THREE, P) {
 export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
-    rayon: R, hauteur: H, colonnes: 12, segments: 12, style: 'pilastre', mur: '#2a2f39', plinthe: '#1f242d',
-    corniche: '#3a414e', filet: P.salle, colonneCouleur: '#3a414e', colonneAccent: P.salle, sol: solTechnique
+    rayon: R, hauteur: H, colonnes: 12, segments: 12, style: 'pilastre', mur: T['bleu-4'], plinthe: T['nuit-11'],
+    corniche: T['bleu-13'], filet: P.salle, colonneCouleur: T['bleu-13'], colonneAccent: P.salle, sol: solTechnique
   }));
-  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .35, oculus: .9, segments: 12, couleur: '#262b34', nervure: '#3a414e', lumiere: '#ffe3a0' }));
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .35, oculus: .9, segments: 12, couleur: T['bleu-1'], nervure: T['bleu-13'], lumiere: T['sable-25'] }));
   // Anneau de LED sous la corniche
-  const led = placer(new THREE.Mesh(new THREE.TorusGeometry(R - .35, .03, 4, 12), new THREE.MeshBasicMaterial({ color: '#e2c77d', toneMapped: false })), 0, H - .45, 0);
+  const led = placer(new THREE.Mesh(new THREE.TorusGeometry(R - .35, .03, 4, 12), new THREE.MeshBasicMaterial({ color: T['sable-14'], toneMapped: false })), 0, H - .45, 0);
   led.rotation.x = Math.PI / 2; scene.add(led);
-  const marine = mat(THREE, '#2b313d', { roughness: .6 }), marine2 = mat(THREE, '#3a414e', { roughness: .6 });
+  const marine = mat(THREE, T['bleu-5'], { roughness: .6 }), marine2 = mat(THREE, T['bleu-13'], { roughness: .6 });
   const or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
 
   // --- Baies de serveurs ---
   const NB = 7, LED_PAR_BAIE = 24;
   const leds = new THREE.InstancedMesh(new THREE.BoxGeometry(.07, .035, .02), new THREE.MeshBasicMaterial({ toneMapped: false }), NB * LED_PAR_BAIE);
   const tmp = new THREE.Object3D(), baies = [];
-  const couleursLed = [new THREE.Color('#7fe0a8'), new THREE.Color(P.orClair), new THREE.Color(P.marine2)];
+  const couleursLed = [new THREE.Color(T['vegetal-11']), new THREE.Color(P.orClair), new THREE.Color(P.marine2)];
   let n = 0;
   for (let i = 0; i < NB; i++) {
     const a = (i - (NB - 1) / 2) * .26;
@@ -121,9 +122,9 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   scene.add(reseau);
 
   scene.add(
-    new THREE.HemisphereLight('#c7cfe0', '#1d2129', 1.0),
-    placer(new THREE.DirectionalLight('#f3f0ff', .9), -3, 10, 5),
-    placer(new THREE.PointLight('#ffe0ad', 12, 0, 2), 0, 3.2, 3.2),
+    new THREE.HemisphereLight(T['bleu-18'], T['nuit-9'], 1.0),
+    placer(new THREE.DirectionalLight(T['clair-30'], .9), -3, 10, 5),
+    placer(new THREE.PointLight(T['sable-27'], 12, 0, 2), 0, 3.2, 3.2),
     placer(new THREE.PointLight(P.salle, 8, 0, 2), 0, 2.5, -4)
   );
 

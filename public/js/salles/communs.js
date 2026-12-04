@@ -1,20 +1,21 @@
 // Salle des Communs : bibliothèque. Étagères en arc (tous les livres en un seul InstancedMesh),
 // tables de lecture avec lampes, grand livre ouvert sous l'oculus, pages qui flottent dans le puits de lumière.
+import { T } from './theme3d.js';
 import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
 import { PIECES, AMBIANCES } from './pieces/communs.js';
 export const ambiances = AMBIANCES;
 
 // Ambiance de bibliothèque : parquet, bois sombre, lumière ambrée, cartel papier à l'encre brune
 export const config = P => ({
-  rayon: 8, hauteur: 4.4, fond: '#2a1f17',
-  cartel: { fond: '#fbf3e2', encre: '#3a2a1c', encre2: '#4a3a2a', accent: '#7a4a1e', filet: '#8a6a3a', bandeau: P.salle, veines: '#efe2c8' },
-  pupitre: { pied: '#6b4a32', socle: '#4e3423', cadre: P.or }
+  rayon: 8, hauteur: 4.4, fond: T['nuit-6'],
+  cartel: { fond: T['clair-20'], encre: T['bois-1'], encre2: T['bois-4'], accent: T['bois-9'], filet: T['bois-13'], bandeau: P.salle, veines: T['sable-29'] },
+  pupitre: { pied: T['bois-10'], socle: T['bois-3'], cadre: P.or }
 });
 
 // Sol : parquet à bâtons rompus, bordure de bois sombre, grand tapis rond à la couleur de la salle
 function solParquet(c, n, P) {
-  const m = n / 2, L = 64, l = 16, bois = ['#a67c52', '#93693f', '#b88a5c', '#9c7148'];
-  c.fillStyle = '#7d5735'; c.fillRect(0, 0, n, n);
+  const m = n / 2, L = 64, l = 16, bois = [T['bois-16'], T['bois-14'], T['sable-2'], T['bois-15']];
+  c.fillStyle = T['bois-12']; c.fillRect(0, 0, n, n);
   let k = 0;
   for (let y = -L; y < n + L; y += l * 2) for (let x = -L; x < n + L; x += L) {
     for (const [dx, sens] of [[0, 1], [L / 2, -1]]) {
@@ -22,29 +23,29 @@ function solParquet(c, n, P) {
       c.fillStyle = bois[k++ % 4]; c.fillRect(0, 0, L * .7, l - 1.5); c.restore();
     }
   }
-  anneau(c, m, 490, 30, '#4e3423'); anneau(c, m, 474, 3, P.or);
-  c.beginPath(); c.arc(m, m, 330, 0, 7); c.fillStyle = '#9e6b76'; c.fill();   // tapis : rose de la salle, assombri pour la lumière ambrée
-  anneau(c, m, 330, 22, '#7c4a4f'); anneau(c, m, 314, 3, P.or); anneau(c, m, 342, 3, P.or);
+  anneau(c, m, 490, 30, T['bois-3']); anneau(c, m, 474, 3, P.or);
+  c.beginPath(); c.arc(m, m, 330, 0, 7); c.fillStyle = T['corail-3']; c.fill();   // tapis : rose de la salle, assombri pour la lumière ambrée
+  anneau(c, m, 330, 22, T['corail-1']); anneau(c, m, 314, 3, P.or); anneau(c, m, 342, 3, P.or);
   for (let i = 0; i < 24; i++) {
     const a = i / 24 * Math.PI * 2;
-    c.beginPath(); c.arc(m + Math.cos(a) * 260, m + Math.sin(a) * 260, 12, 0, 7); c.fillStyle = i % 2 ? P.orClair : '#7c4a4f'; c.fill();
+    c.beginPath(); c.arc(m + Math.cos(a) * 260, m + Math.sin(a) * 260, 12, 0, 7); c.fillStyle = i % 2 ? P.orClair : T['corail-1']; c.fill();
   }
   c.beginPath();
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? 70 : 150; c.lineTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr); }
-  c.closePath(); c.fillStyle = '#efe2c8'; c.fill(); c.strokeStyle = P.or; c.lineWidth = 3; c.stroke();
+  c.closePath(); c.fillStyle = T['sable-29']; c.fill(); c.strokeStyle = P.or; c.lineWidth = 3; c.stroke();
 }
 
 export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
-  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 0, mur: '#efe3cf', plinthe: '#4e3423', corniche: '#e9dcc2', filet: P.or, sol: solParquet }));
+  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 0, mur: T['sable-33'], plinthe: T['bois-3'], corniche: T['sable-26'], filet: P.or, sol: solParquet }));
   const aplat = .38;
-  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat, oculus: 1.2, couleur: '#f1e4cc', nervure: '#d9c49a' }));
-  const marine = mat(THREE, '#5a3d2b', { roughness: .7 }), or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat, oculus: 1.2, couleur: T['sable-32'], nervure: T['sable-17'] }));
+  const marine = mat(THREE, T['bois-6'], { roughness: .7 }), or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
   const marbre = mat(THREE, P.marbre);
 
   // --- Étagères et livres ---
   const UNITES = 11, ECART = .36, L = 2.55, ETAGES = 5, HE = .66;
-  const couleurs = [P.marine, P.marine2, P.salle, P.or, P.orFonce, P.pierreOmbre, '#7c4a4f', '#5f7a68', '#a8885a'].map(c => new THREE.Color(c));
+  const couleurs = [P.marine, P.marine2, P.salle, P.or, P.orFonce, P.pierreOmbre, T['corail-1'], T['gris-2'], T['sable-1']].map(c => new THREE.Color(c));
   const livres = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .8, flatShading: true }), UNITES * ETAGES * 30);
   const tmp = new THREE.Object3D();
   let n = 0, graine = 7;
@@ -97,7 +98,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   livre.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.4, .75, 2.8, 10), marbre), 0, 1.4, 0));
   // L'ouvrage, surélevé et incliné vers le visiteur pour dépasser au-dessus du pupitre
   const ouvrage = new THREE.Group(); ouvrage.position.y = 2.95; ouvrage.rotation.x = .75; livre.add(ouvrage);
-  const page = mat(THREE, '#fffaf0'), couv = mat(THREE, P.marine);
+  const page = mat(THREE, T['clair-34']), couv = mat(THREE, P.marine);
   for (const s of [-1, 1]) {
     const moitie = new THREE.Group(); moitie.rotation.z = s * -.18;
     moitie.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.85, .03, 1.1), couv), s * .43, -.02, 0));
@@ -110,9 +111,9 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   // --- Puits de lumière depuis l'oculus, pages qui flottent ---
   const haut = H + R * aplat;
   const faisceau = placer(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.9, haut, 20, 1, true),
-    new THREE.MeshBasicMaterial({ color: '#ffe9b8', transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide })), 0, haut / 2, -.6);
+    new THREE.MeshBasicMaterial({ color: T['sable-31'], transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide })), 0, haut / 2, -.6);
   scene.add(faisceau);
-  const pages = [], geoPage = new THREE.PlaneGeometry(.2, .26), matPage = new THREE.MeshStandardMaterial({ color: '#fffaf0', side: THREE.DoubleSide, flatShading: true });
+  const pages = [], geoPage = new THREE.PlaneGeometry(.2, .26), matPage = new THREE.MeshStandardMaterial({ color: T['clair-34'], side: THREE.DoubleSide, flatShading: true });
   for (let i = 0; i < 9; i++) {
     const p = new THREE.Mesh(geoPage, matPage);
     p.userData = { a: i * 2.1, r: .4 + (i % 3) * .35, v: .12 + (i % 4) * .03, h: i / 9 };
@@ -120,11 +121,11 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   }
 
   scene.add(
-    new THREE.HemisphereLight('#ffe9c8', '#4e3423', 1.3),
-    placer(new THREE.DirectionalLight('#ffe9c0', 1.2), 0, 12, 0),
-    placer(new THREE.PointLight('#ffd9a0', 12, 0, 2), 0, 3.2, 3.2),
-    placer(new THREE.PointLight('#ffcf85', 5, 0, 2), -3.3, 1.6, -.6),
-    placer(new THREE.PointLight('#ffcf85', 5, 0, 2), 3.3, 1.6, -.6)
+    new THREE.HemisphereLight(T['clair-7'], T['bois-3'], 1.3),
+    placer(new THREE.DirectionalLight(T['sable-36'], 1.2), 0, 12, 0),
+    placer(new THREE.PointLight(T['sable-23'], 12, 0, 2), 0, 3.2, 3.2),
+    placer(new THREE.PointLight(T['sable-21'], 5, 0, 2), -3.3, 1.6, -.6),
+    placer(new THREE.PointLight(T['sable-21'], 5, 0, 2), 3.3, 1.6, -.6)
   );
 
   // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---

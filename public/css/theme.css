@@ -59,6 +59,75 @@
   --duree-porte: 1.2s;
   --easing-porte: cubic-bezier(.65, .05, .25, 1);
 
+  /* --- Lumières, jeux, terminal (couleurs fonctionnelles) --- */
+  --blanc: #ffffff; --noir: #000000; --ombre: #3c3019; --nuit: #0b1633;
+  --texte-sur-marine: #dfe3ee; --lumiere-blanche: #fffdf6; --lumiere-1: #fff4d6; --lumiere-2: #ffe3a6;
+  --lumiere-3: #f6c56f; --lumiere-4: #f0b25c; --lumiere-braise: #a8642a; --halo-1: #fff1d2;
+  --halo-2: #ffe1a1; --halo-3: #f3c77c; --papier: #fffaf0; --salle-fond: #fbf6ea;
+  --salle-voile: #fff6e3; --bois-ombre: #e9e2d3; --bois-veine: #8c7346; --jeu-etoile: #ffd43b;
+  --jeu-glace: #9be7ff; --jeu-glace-texte: #000033; --jeu-glitch: #8a2be2; --jeu-portail: #5b2bff;
+  --ecran-jeu: #050822; --terminal-fond: #03060f; --terminal-bord: #1f6f4a; --terminal-texte: #7dffb3;
+  --faux-site-fond: #f4f4f4; --faux-site-texte: #222222; --faux-site-bord: #aaaaaa; --joueur-1: #0e7490;
+  --joueur-2: #be185d; --joueur-3: #15803d; --joueur-4: #a16207; --joueur-5: #7e22ce;
+
+  /* ===== Salles 3D : lues par js/salles/theme3d.js (T['famille-n'], du plus sombre au plus clair) ===== */
+  /* nuits et noirs */
+  --3d-nuit-1: #05070f; --3d-nuit-2: #14142a; --3d-nuit-3: #0b1633; --3d-nuit-4: #141a28;
+  --3d-nuit-5: #3a1d08; --3d-nuit-6: #2a1f17; --3d-nuit-7: #1b1f27; --3d-nuit-8: #0f1b3c;
+  --3d-nuit-9: #1d2129; --3d-nuit-10: #1b2130; --3d-nuit-11: #1f242d;
+  /* métaux, pierres et graphites */
+  --3d-gris-1: #3a3f4a; --3d-gris-2: #5f7a68; --3d-gris-3: #8f8e94; --3d-gris-4: #9a96a0;
+  --3d-gris-5: #9aa0ab; --3d-gris-6: #a9a8ad; --3d-gris-7: #c9cdd4; --3d-gris-8: #d7d9e0;
+  --3d-gris-9: #f2f2f4; --3d-gris-10: #ffffff;
+  /* blancs, papiers, verres */
+  --3d-clair-1: #c9d4ff; --3d-clair-2: #d6efe1; --3d-clair-3: #cfe6f2; --3d-clair-4: #dcebe3;
+  --3d-clair-5: #cfe9f5; --3d-clair-6: #dfe3ee; --3d-clair-7: #ffe9c8; --3d-clair-8: #f3ead6;
+  --3d-clair-9: #dfe8ee; --3d-clair-10: #e9efe6; --3d-clair-11: #e6e8f2; --3d-clair-12: #e4ecf0;
+  --3d-clair-13: #fff1d6; --3d-clair-14: #f3efe4; --3d-clair-15: #f4f1e2; --3d-clair-16: #dff1f7;
+  --3d-clair-17: #e8f4ee; --3d-clair-18: #eef3ea; --3d-clair-19: #fff6d8; --3d-clair-20: #fbf3e2;
+  --3d-clair-21: #fff6dc; --3d-clair-22: #fff4de; --3d-clair-23: #e8ecff; --3d-clair-24: #f7f4ea;
+  --3d-clair-25: #e8eeff; --3d-clair-26: #e8f5f9; --3d-clair-27: #fff7e2; --3d-clair-28: #e6f7ff;
+  --3d-clair-29: #f4f7f2; --3d-clair-30: #f3f0ff; --3d-clair-31: #f5f7f8; --3d-clair-32: #f4f6fa;
+  --3d-clair-33: #f4fff6; --3d-clair-34: #fffaf0; --3d-clair-35: #f6f7ff;
+  /* bois et cuirs */
+  --3d-bois-1: #3a2a1c; --3d-bois-2: #4a3220; --3d-bois-3: #4e3423; --3d-bois-4: #4a3a2a;
+  --3d-bois-5: #6b4a00; --3d-bois-6: #5a3d2b; --3d-bois-7: #5e4129; --3d-bois-8: #6b4e1e;
+  --3d-bois-9: #7a4a1e; --3d-bois-10: #6b4a32; --3d-bois-11: #7a5636; --3d-bois-12: #7d5735;
+  --3d-bois-13: #8a6a3a; --3d-bois-14: #93693f; --3d-bois-15: #9c7148; --3d-bois-16: #a67c52;
+  /* terres cuites, sables, parchemins */
+  --3d-sable-1: #a8885a; --3d-sable-2: #b88a5c; --3d-sable-3: #c98e6b; --3d-sable-4: #b9a56f;
+  --3d-sable-5: #f2a03d; --3d-sable-6: #a89f8c; --3d-sable-7: #ff9a3c; --3d-sable-8: #c2ad72;
+  --3d-sable-9: #e8bd52; --3d-sable-10: #d9a583; --3d-sable-11: #ffb35c; --3d-sable-12: #ffc35c;
+  --3d-sable-13: #e6c27a; --3d-sable-14: #e2c77d; --3d-sable-15: #f2b880; --3d-sable-16: #ffd166;
+  --3d-sable-17: #d9c49a; --3d-sable-18: #d8c9a3; --3d-sable-19: #ffcf7a; --3d-sable-20: #ffd27a;
+  --3d-sable-21: #ffcf85; --3d-sable-22: #e5d6b6; --3d-sable-23: #ffd9a0; --3d-sable-24: #e8d5bf;
+  --3d-sable-25: #ffe3a0; --3d-sable-26: #e9dcc2; --3d-sable-27: #ffe0ad; --3d-sable-28: #ffe2b0;
+  --3d-sable-29: #efe2c8; --3d-sable-30: #e8e2d2; --3d-sable-31: #ffe9b8; --3d-sable-32: #f1e4cc;
+  --3d-sable-33: #efe3cf; --3d-sable-34: #e9e3d6; --3d-sable-35: #efe6cf; --3d-sable-36: #ffe9c0;
+  /* végétaux et verts */
+  --3d-vegetal-1: #1f3b2c; --3d-vegetal-2: #2f4a3a; --3d-vegetal-3: #4f6f59; --3d-vegetal-4: #4b7a5c;
+  --3d-vegetal-5: #5f8f6e; --3d-vegetal-6: #6f9a7c; --3d-vegetal-7: #7fae6a; --3d-vegetal-8: #86ad74;
+  --3d-vegetal-9: #79aa9d; --3d-vegetal-10: #8fae86; --3d-vegetal-11: #7fe0a8; --3d-vegetal-12: #a7c9a4;
+  --3d-vegetal-13: #9fd0c0; --3d-vegetal-14: #dbe6d8;
+  /* eaux et lagons */
+  --3d-eau-1: #2b4f66; --3d-eau-2: #1f5f75; --3d-eau-3: #236a80; --3d-eau-4: #5f8aa1;
+  --3d-eau-5: #2f9bd6; --3d-eau-6: #5fa8d3; --3d-eau-7: #79b8d0; --3d-eau-8: #7fd0e6;
+  --3d-eau-9: #a9c3d1; --3d-eau-10: #9fcbe0; --3d-eau-11: #9ad3ea; --3d-eau-12: #8fd3ff;
+  --3d-eau-13: #9ad8ff; --3d-eau-14: #bfe3f0; --3d-eau-15: #cfe0ea; --3d-eau-16: #bfe8ff;
+  --3d-eau-17: #bfeeff;
+  /* bleus, ciels, écrans */
+  --3d-bleu-1: #262b34; --3d-bleu-2: #16264a; --3d-bleu-3: #232a3a; --3d-bleu-4: #2a2f39;
+  --3d-bleu-5: #2b313d; --3d-bleu-6: #1c2c58; --3d-bleu-7: #30353f; --3d-bleu-8: #22355f;
+  --3d-bleu-9: #24345e; --3d-bleu-10: #353b47; --3d-bleu-11: #22356a; --3d-bleu-12: #24396a;
+  --3d-bleu-13: #3a414e; --3d-bleu-14: #33435f; --3d-bleu-15: #2b4f7a; --3d-bleu-16: #3f7fbf;
+  --3d-bleu-17: #9fb0e0; --3d-bleu-18: #c7cfe0; --3d-bleu-19: #a8d8ff; --3d-bleu-20: #d9dce4;
+  /* violets et lavandes */
+  --3d-violet-1: #c77fb0; --3d-violet-2: #c9a0ff; --3d-violet-3: #cdbfe6;
+  /* coraux, roses, rouges */
+  --3d-corail-1: #7c4a4f; --3d-corail-2: #a9694c; --3d-corail-3: #9e6b76; --3d-corail-4: #b97c5e;
+  --3d-corail-5: #ff6b5c; --3d-corail-6: #d98b6b; --3d-corail-7: #e08a7a; --3d-corail-8: #d98c8c;
+  --3d-corail-9: #c98e9a; --3d-corail-10: #f08f8f; --3d-corail-11: #f2a7a7; --3d-corail-12: #f2c7d0;
+
   /* --- Alias utilisés par style.css (noms historiques conservés) --- */
   --bg: var(--ivoire);
   --bg2: var(--pierre);

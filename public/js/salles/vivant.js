@@ -1,36 +1,37 @@
 // Salle du Vivant : serre-laboratoire. Rotonde sous une verrière à armature blanche, plantes en pots,
 // paillasse avec verrerie, microscope, et une double hélice d'ADN qui tourne derrière le pupitre.
+import { T } from './theme3d.js';
 import { rotonde, mat, metal, placer, anneau } from './commun.js';
 import { PIECES } from './pieces/vivant.js';
 
 // Ambiance de serre : lumière verte et dorée, fonte peinte, terre cuite, cartel vert profond
 export const config = P => ({
-  rayon: 8, hauteur: 3.6, ciel: '#dcebe3', brouillard: ['#dcebe3', 14, 42],
-  cartel: { fond: '#f7f4ea', encre: '#1f3b2c', encre2: '#2f4a3a', accent: P.orTexte, filet: '#6f9a7c', bandeau: P.salle, veines: '#dbe6d8' },
-  pupitre: { pied: '#c98e6b', socle: '#a9694c', cadre: '#4f6f59' }
+  rayon: 8, hauteur: 3.6, ciel: T['clair-4'], brouillard: [T['clair-4'], 14, 42],
+  cartel: { fond: T['clair-24'], encre: T['vegetal-1'], encre2: T['vegetal-2'], accent: P.orTexte, filet: T['vegetal-6'], bandeau: P.salle, veines: T['vegetal-14'] },
+  pupitre: { pied: T['sable-3'], socle: T['corail-2'], cadre: T['vegetal-3'] }
 });
 
 // Sol : tomettes hexagonales en terre cuite, frise de feuilles, rosace végétale
 function solTomettes(c, n, P) {
   const m = n / 2, t = 30, h = t * Math.sqrt(3);
-  c.fillStyle = '#e8d5bf'; c.fillRect(0, 0, n, n);
-  const teintes = ['#c98e6b', '#d9a583', '#b97c5e', '#e8d5bf'];
+  c.fillStyle = T['sable-24']; c.fillRect(0, 0, n, n);
+  const teintes = [T['sable-3'], T['sable-10'], T['corail-4'], T['sable-24']];
   for (let row = 0, y = 0; y < n + h; row++, y += h / 2) for (let x = (row % 2) * t * 1.5; x < n + t * 2; x += t * 3) {
     c.beginPath();
     for (let k = 0; k < 6; k++) c.lineTo(x + Math.cos(k * Math.PI / 3) * (t - 1.5), y + Math.sin(k * Math.PI / 3) * (t - 1.5));
     c.closePath(); c.fillStyle = teintes[(row * 7 + Math.floor(x / t)) % 4]; c.fill();
   }
   // Frise : bande verte et feuilles
-  anneau(c, m, 470, 46, '#5f8f6e'); anneau(c, m, 494, 3, P.or); anneau(c, m, 446, 3, P.or);
+  anneau(c, m, 470, 46, T['vegetal-5']); anneau(c, m, 494, 3, P.or); anneau(c, m, 446, 3, P.or);
   for (let i = 0; i < 48; i++) {
     const a = i / 48 * Math.PI * 2;
     c.save(); c.translate(m + Math.cos(a) * 470, m + Math.sin(a) * 470); c.rotate(a + (i % 2 ? .5 : -.5));
-    c.beginPath(); c.ellipse(0, 0, 16, 7, 0, 0, 7); c.fillStyle = i % 2 ? '#a7c9a4' : P.orClair; c.fill(); c.restore();
+    c.beginPath(); c.ellipse(0, 0, 16, 7, 0, 0, 7); c.fillStyle = i % 2 ? T['vegetal-12'] : P.orClair; c.fill(); c.restore();
   }
   // Rosace de feuilles au centre
   for (let i = 0; i < 12; i++) {
     c.save(); c.translate(m, m); c.rotate(i * Math.PI / 6);
-    c.beginPath(); c.ellipse(0, -95, 30, 90, 0, 0, 7); c.fillStyle = i % 2 ? '#7fa58f' : '#5f8f6e'; c.fill();
+    c.beginPath(); c.ellipse(0, -95, 30, 90, 0, 0, 7); c.fillStyle = i % 2 ? P.salles.vivant : T['vegetal-5']; c.fill();
     c.strokeStyle = P.or; c.lineWidth = 2; c.stroke(); c.restore();
   }
   c.beginPath(); c.arc(m, m, 40, 0, 7); c.fillStyle = P.orClair; c.fill();
@@ -39,24 +40,24 @@ function solTomettes(c, n, P) {
 export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
-    rayon: R, hauteur: H, colonnes: 16, style: 'fonte', mur: '#eef3ea', plinthe: '#b97c5e', corniche: '#f4f7f2', filet: '#6f9a7c',
-    colonneCouleur: '#e9efe6', colonneAccent: '#6f9a7c', sol: solTomettes
+    rayon: R, hauteur: H, colonnes: 16, style: 'fonte', mur: T['clair-18'], plinthe: T['corail-4'], corniche: T['clair-29'], filet: T['vegetal-6'],
+    colonneCouleur: T['clair-10'], colonneAccent: T['vegetal-6'], sol: solTomettes
   }));
 
   // --- Bassin aux nénuphars, entre le pupitre et l'hélice ---
   const bassin = new THREE.Group(); bassin.position.set(0, 0, -1.2);
-  bassin.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, .32, 24), mat(THREE, '#e9e3d6')), 0, .16, 0));
-  const margelle = new THREE.Mesh(new THREE.TorusGeometry(1.12, .08, 4, 24), mat(THREE, '#b97c5e')); margelle.rotation.x = Math.PI / 2; margelle.position.y = .33;
-  const eau = placer(new THREE.Mesh(new THREE.CircleGeometry(1.06, 24), new THREE.MeshStandardMaterial({ color: '#79aa9d', roughness: .1, metalness: .3 })), 0, .3, 0);
+  bassin.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, .32, 24), mat(THREE, T['sable-34'])), 0, .16, 0));
+  const margelle = new THREE.Mesh(new THREE.TorusGeometry(1.12, .08, 4, 24), mat(THREE, T['corail-4'])); margelle.rotation.x = Math.PI / 2; margelle.position.y = .33;
+  const eau = placer(new THREE.Mesh(new THREE.CircleGeometry(1.06, 24), new THREE.MeshStandardMaterial({ color: T['vegetal-9'], roughness: .1, metalness: .3 })), 0, .3, 0);
   eau.rotation.x = -Math.PI / 2;
   bassin.add(margelle, eau);
   const nenuphars = [];
   for (let i = 0; i < 5; i++) {
-    const n = new THREE.Mesh(new THREE.CircleGeometry(.16 + (i % 2) * .05, 7, .3, Math.PI * 1.8), mat(THREE, i % 2 ? '#5f8f6e' : '#7fa58f', { side: THREE.DoubleSide }));
+    const n = new THREE.Mesh(new THREE.CircleGeometry(.16 + (i % 2) * .05, 7, .3, Math.PI * 1.8), mat(THREE, i % 2 ? T['vegetal-5'] : P.salles.vivant, { side: THREE.DoubleSide }));
     n.rotation.x = -Math.PI / 2; n.position.set(Math.cos(i * 1.3) * .6, .31, Math.sin(i * 1.3) * .55);
     bassin.add(n); nenuphars.push(n);
   }
-  bassin.add(placer(new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), mat(THREE, '#f2c7d0')), nenuphars[0].position.x, .36, nenuphars[0].position.z));
+  bassin.add(placer(new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), mat(THREE, T['corail-12'])), nenuphars[0].position.x, .36, nenuphars[0].position.z));
   scene.add(bassin);
 
   // --- Suspensions végétales sous la verrière ---
@@ -64,10 +65,10 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   for (let i = 0; i < 6; i++) {
     const a = Math.PI * (1.15 + i * .14), g = new THREE.Group();
     g.position.set(Math.cos(a) * 4.8, 0, Math.sin(a) * 4.8);
-    g.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1.6, 4), mat(THREE, '#6f9a7c')), 0, 3.7, 0));
-    g.add(placer(new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(THREE, '#b97c5e')), 0, 2.95, 0));
+    g.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1.6, 4), mat(THREE, T['vegetal-6'])), 0, 3.7, 0));
+    g.add(placer(new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(THREE, T['corail-4'])), 0, 2.95, 0));
     for (let k = 0; k < 5; k++) {
-      const f = new THREE.Mesh(new THREE.ConeGeometry(.06, .6, 4), mat(THREE, k % 2 ? '#5f8f6e' : P.salle));
+      const f = new THREE.Mesh(new THREE.ConeGeometry(.06, .6, 4), mat(THREE, k % 2 ? T['vegetal-5'] : P.salle));
       f.rotation.x = Math.PI; f.position.set(Math.cos(k * 1.26) * .16, 2.62 - (k % 2) * .15, Math.sin(k * 1.26) * .16);
       g.add(f);
     }
@@ -77,7 +78,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   // --- Verrière : verre teinté + armature (méridiens et parallèles) ---
   const verriere = new THREE.Group(); verriere.position.y = H;
   verriere.add(new THREE.Mesh(new THREE.SphereGeometry(R, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: '#d6efe1', transparent: true, opacity: .22, roughness: .1, side: THREE.DoubleSide, depthWrite: false })));
+    new THREE.MeshStandardMaterial({ color: T['clair-2'], transparent: true, opacity: .22, roughness: .1, side: THREE.DoubleSide, depthWrite: false })));
   const fer = mat(THREE, P.marbre, { roughness: .5 });
   for (let i = 0; i < 8; i++) {
     const arc = new THREE.Mesh(new THREE.TorusGeometry(R - .05, .045, 4, 32, Math.PI), fer);
@@ -91,7 +92,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   }
   scene.add(verriere);
   // Quelques nuages au-dessus de la verrière
-  const nuage = mat(THREE, '#ffffff', { roughness: 1 });
+  const nuage = mat(THREE, T['gris-10'], { roughness: 1 });
   for (let i = 0; i < 7; i++) {
     const n = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + Math.random(), 0), nuage);
     const a = i / 7 * Math.PI * 2;
@@ -101,7 +102,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   }
 
   // --- Plantes en pots le long du mur ---
-  const terre = mat(THREE, '#b97c5e'), verts = ['#5f8f6e', P.salle, '#4b7a5c', '#86ad74'].map(c => mat(THREE, c));
+  const terre = mat(THREE, T['corail-4']), verts = [T['vegetal-5'], P.salle, T['vegetal-4'], T['vegetal-8']].map(c => mat(THREE, c));
   const plantes = [];
   function plante(x, z, s = 1) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
@@ -129,12 +130,12 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const caisson = placer(new THREE.Mesh(new THREE.BoxGeometry(1.9, .85, .7), mat(THREE, P.marine)), 0, .43, 0);
   paillasse.add(plateau, caisson);
   const verre = c => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: .55, roughness: .15, flatShading: true });
-  [[-.7, P.salle], [-.3, '#bfe3f0'], [.15, P.or], [.6, P.salle]].forEach(([x, c], i) => {
+  [[-.7, P.salle], [-.3, T['eau-14']], [.15, P.or], [.6, P.salle]].forEach(([x, c], i) => {
     const fiole = i % 2
       ? new THREE.Mesh(new THREE.CylinderGeometry(.05, .17, .38, 8), verre(c))
       : new THREE.Mesh(new THREE.SphereGeometry(.15, 8, 6), verre(c));
     fiole.position.set(x, 1.12, (i % 2) * .15 - .05);
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .22, 6), verre('#e8f4ee'));
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .22, 6), verre(T['clair-17']));
     col.position.set(x, i % 2 ? 1.4 : 1.33, fiole.position.z);
     paillasse.add(fiole, col);
   });
@@ -168,9 +169,9 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
 
   // --- Lumière de serre : ciel clair, soleil chaud ---
   scene.add(
-    new THREE.HemisphereLight('#f4fff6', P.pierre, 1.6),
-    placer(new THREE.DirectionalLight('#fff1d6', 1.3), 4, 12, 3),
-    placer(new THREE.PointLight('#ffe2b0', 10, 0, 2), 0, 3, 3.2)
+    new THREE.HemisphereLight(T['clair-33'], P.pierre, 1.6),
+    placer(new THREE.DirectionalLight(T['clair-13'], 1.3), 4, 12, 3),
+    placer(new THREE.PointLight(T['sable-28'], 10, 0, 2), 0, 3, 3.2)
   );
 
   // --- Pièce maîtresse propre à l'œuvre (remplace la pièce par défaut de la salle) ---

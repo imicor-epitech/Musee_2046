@@ -1,5 +1,6 @@
 // Briques partagées par les 5 salles 3D : palette (lue dans theme.css), matériaux, rotonde, colonnes, pupitre.
 // Low-poly : géométries simples, flatShading, aucune ombre portée, aucune ressource externe.
+import { T } from './theme3d.js';
 
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -9,7 +10,8 @@ export function palette(salleId) {
     marbre: cssVar('--marbre'), veine: cssVar('--veine'), bois: cssVar('--bois-blanc'),
     marine: cssVar('--marine'), marine2: cssVar('--marine-2'), doux: cssVar('--texte-doux'),
     or: cssVar('--or'), orClair: cssVar('--or-clair'), orFonce: cssVar('--or-fonce'), orTexte: cssVar('--or-texte'),
-    salle: cssVar('--salle-' + salleId) || cssVar('--or')
+    salle: cssVar('--salle-' + salleId) || cssVar('--or'),
+    salles: Object.fromEntries(['vivant', 'planete', 'cosmos', 'reseau', 'commun'].map(id => [id, cssVar('--salle-' + id)]))
   };
 }
 
@@ -178,7 +180,7 @@ export function liberer(objet) {
 }
 
 // Coupole fermée (salles sans ciel) : calotte aplatie, nervures, anneaux de caissons, oculus lumineux
-export function coupole(THREE, P, { rayon = 8, hauteur = 4, aplat = .42, oculus = 1, couleur, nervures = 16, segments = 36, nervure, lumiere = '#fff7e2' } = {}) {
+export function coupole(THREE, P, { rayon = 8, hauteur = 4, aplat = .42, oculus = 1, couleur, nervures = 16, segments = 36, nervure, lumiere = T['clair-27'] } = {}) {
   const g = new THREE.Group();
   const voute = new THREE.Group(); voute.position.y = hauteur; voute.scale.y = aplat;
   voute.add(new THREE.Mesh(new THREE.SphereGeometry(rayon, segments, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(THREE, couleur || P.marbre, { side: THREE.BackSide })));

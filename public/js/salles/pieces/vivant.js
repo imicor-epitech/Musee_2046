@@ -1,4 +1,5 @@
 // Pièces maîtresses de la Salle du Vivant : une par œuvre, posées derrière le pupitre.
+import { T } from '../theme3d.js';
 import { mat, metal, placer, socle, orienter, fibonacci, lisser } from '../commun.js';
 
 // Double hélice d'ADN (avec une coupure optionnelle entre deux barreaux)
@@ -50,11 +51,11 @@ export const PIECES = {
   arnm(THREE, P) {
     const g = socle(THREE, P, 1.9);
     const flacon = new THREE.Group(); flacon.position.set(.32, 1.94, .1);
-    flacon.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .26, 8), new THREE.MeshStandardMaterial({ color: '#cfe6f2', transparent: true, opacity: .6 })), 0, .13, 0));
+    flacon.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .26, 8), new THREE.MeshStandardMaterial({ color: T['clair-3'], transparent: true, opacity: .6 })), 0, .13, 0));
     flacon.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.095, .095, .06, 8), mat(THREE, P.salle)), 0, .29, 0));
     g.add(flacon);
     const virus = new THREE.Group(); virus.position.y = 3.15;
-    virus.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.42, 1), mat(THREE, '#c98e9a')));
+    virus.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.42, 1), mat(THREE, T['corail-9'])));
     const spicule = new THREE.ConeGeometry(.06, .22, 5).rotateX(Math.PI / 2), mSpi = mat(THREE, P.or);
     fibonacci(26).forEach(d => {
       const s = orienter(new THREE.Mesh(spicule, mSpi), d); s.position.set(d.x * .5, d.y * .5, d.z * .5); virus.add(s);
@@ -62,7 +63,7 @@ export const PIECES = {
     });
     g.add(virus);
     const brin = new THREE.Group(); brin.position.y = 3.15;
-    const bases = ['#d98b6b', P.salle, P.marine2, P.orClair].map(c => mat(THREE, c));
+    const bases = [T['corail-6'], P.salle, P.marine2, P.orClair].map(c => mat(THREE, c));
     const perle = new THREE.IcosahedronGeometry(.055, 0);
     for (let i = 0; i < 48; i++) {
       const a = i / 48 * Math.PI * 1.7;
@@ -99,7 +100,7 @@ export const PIECES = {
   // Organes imprimés : une bio-imprimante dépose couche après couche un rein
   organes(THREE, P) {
     const g = new THREE.Group();
-    const blanc = mat(THREE, P.marbre), acier = metal(THREE, '#c9cdd4', { metalness: .5 });
+    const blanc = mat(THREE, P.marbre), acier = metal(THREE, T['gris-7'], { metalness: .5 });
     g.add(placer(new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.3, 1), blanc), 0, 1.15, 0));
     g.add(placer(new THREE.Mesh(new THREE.BoxGeometry(1.2, .04, .8), mat(THREE, P.salle)), 0, 2.32, 0));
     for (const [x, z] of [[-.6, -.4], [.6, -.4], [-.6, .4], [.6, .4]]) g.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.05, 1.5, .05), acier), x, 3.05, z));
@@ -108,16 +109,16 @@ export const PIECES = {
     const tete = new THREE.Group();
     tete.add(new THREE.Mesh(new THREE.BoxGeometry(.18, .16, .14), mat(THREE, P.marine)));
     tete.add(placer(new THREE.Mesh(new THREE.ConeGeometry(.04, .12, 6).rotateX(Math.PI), acier), 0, -.13, 0));
-    const jet = placer(new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .2, 4), new THREE.MeshBasicMaterial({ color: '#f2a7a7' })), 0, -.28, 0);
+    const jet = placer(new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .2, 4), new THREE.MeshBasicMaterial({ color: T['corail-11'] })), 0, -.28, 0);
     tete.add(jet); g.add(tete);
     const croissance = new THREE.Group(); croissance.position.y = 2.34; g.add(croissance);
-    const tissu = mat(THREE, '#d98c8c');
+    const tissu = mat(THREE, T['corail-8']);
     const rein = new THREE.Group(); rein.position.y = .3;
     rein.add(placer(new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), tissu), -.1, 0, 0));
     rein.add(placer(new THREE.Mesh(new THREE.SphereGeometry(.26, 10, 8), tissu), .14, 0, 0));
     rein.children.forEach(m => m.scale.set(.9, 1.15, .7));
     croissance.add(rein);
-    const tubes = [P.salle, '#f2a7a7', P.orClair].map((c, i) => placer(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .3, 6), new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: .7 })), -.45 + i * .14, 2.5, .3));
+    const tubes = [P.salle, T['corail-11'], P.orClair].map((c, i) => placer(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .3, 6), new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: .7 })), -.45 + i * .14, 2.5, .3));
     g.add(...tubes);
     return {
       objet: g,

@@ -1,35 +1,36 @@
 // Salle de la Planète : salle des cartes. Grand globe low-poly qui tourne derrière le pupitre,
 // tables de cartes, cartes murales encadrées, éoliennes miniatures, coupole à caissons.
 // Les continents sont imaginaires et stylisés (aucune carte réelle n'est reproduite).
+import { T, alpha } from './theme3d.js';
 import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
 import { PIECES, AMBIANCES } from './pieces/planete.js';
 export const ambiances = AMBIANCES;
 
 // Ambiance de cabinet de cartographe : salle octogonale, lambris de bois, voûte peinte en ciel, cartel parchemin
 export const config = P => ({
-  rayon: 8, hauteur: 4.2, fond: '#dfe8ee',
-  cartel: { fond: '#f3ead6', encre: P.marine, encre2: '#33435f', accent: '#6b4e1e', filet: '#8a6a3a', bandeau: P.salle, veines: '#e5d6b6' },
-  pupitre: { pied: '#7a5636', socle: '#5e4129', cadre: '#4a3220', cadreMetal: false }
+  rayon: 8, hauteur: 4.2, fond: T['clair-9'],
+  cartel: { fond: T['clair-8'], encre: P.marine, encre2: T['bleu-14'], accent: T['bois-8'], filet: T['bois-13'], bandeau: P.salle, veines: T['sable-22'] },
+  pupitre: { pied: T['bois-11'], socle: T['bois-7'], cadre: T['bois-2'], cadreMetal: false }
 });
 
 // Sol : mosaïque de vagues (écailles) et grande rose des vents
 function solOcean(c, n, P) {
   const m = n / 2;
-  c.fillStyle = '#5f8aa1'; c.fillRect(0, 0, n, n);
+  c.fillStyle = T['eau-4']; c.fillRect(0, 0, n, n);
   const r = 26;
   for (let row = 0; row * r < n + r; row++) for (let x = (row % 2) * r; x < n + r * 2; x += r * 2) {
-    c.beginPath(); c.arc(x, row * r, r - 2, Math.PI, 0); c.strokeStyle = row % 3 ? '#7d9fb3' : '#a9c3d1'; c.lineWidth = 3; c.stroke();
+    c.beginPath(); c.arc(x, row * r, r - 2, Math.PI, 0); c.strokeStyle = row % 3 ? P.salles.planete : T['eau-9']; c.lineWidth = 3; c.stroke();
   }
-  anneau(c, m, 480, 40, '#2b4f66'); anneau(c, m, 502, 4, P.or); anneau(c, m, 458, 4, P.or);
-  c.beginPath(); c.arc(m, m, 300, 0, 7); c.fillStyle = '#efe6cf'; c.fill();
-  anneau(c, m, 300, 6, P.or); anneau(c, m, 270, 2, '#8a6a3a');
+  anneau(c, m, 480, 40, T['eau-1']); anneau(c, m, 502, 4, P.or); anneau(c, m, 458, 4, P.or);
+  c.beginPath(); c.arc(m, m, 300, 0, 7); c.fillStyle = T['sable-35']; c.fill();
+  anneau(c, m, 300, 6, P.or); anneau(c, m, 270, 2, T['bois-13']);
   for (let i = 0; i < 32; i++) {
     const a = i / 32 * Math.PI * 2 - Math.PI / 2, rr = i % 8 === 0 ? 260 : i % 4 === 0 ? 200 : i % 2 === 0 ? 150 : 110;
     c.beginPath(); c.moveTo(m, m);
     c.lineTo(m + Math.cos(a - .09) * 40, m + Math.sin(a - .09) * 40); c.lineTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr);
     c.lineTo(m + Math.cos(a + .09) * 40, m + Math.sin(a + .09) * 40); c.closePath();
-    c.fillStyle = i % 2 ? '#7d9fb3' : (i % 4 ? P.orClair : P.marine); c.fill();
-    c.strokeStyle = '#8a6a3a'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = i % 2 ? P.salles.planete : (i % 4 ? P.orClair : P.marine); c.fill();
+    c.strokeStyle = T['bois-13']; c.lineWidth = 1.5; c.stroke();
   }
   c.fillStyle = P.marine; c.font = '700 54px "Cormorant Garamond", Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   [['N', 0], ['E', 1], ['S', 2], ['O', 3]].forEach(([l, k]) => { const a = k * Math.PI / 2 - Math.PI / 2; c.fillText(l, m + Math.cos(a) * 285 * .82 + 0, m + Math.sin(a) * 285 * .82 + 0); });
@@ -42,17 +43,17 @@ const relief = (x, y, z) => Math.sin(x * 2.1 + 1.3) * Math.cos(y * 2.7) + Math.s
 function textureCarte(THREE, P, graine = 1) {
   const W = 1024, H = 640, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
-  c.fillStyle = '#f3ead6'; c.fillRect(0, 0, W, H);
-  c.fillStyle = 'rgba(125,159,179,.35)'; c.fillRect(40, 40, W - 80, H - 80);
+  c.fillStyle = T['clair-8']; c.fillRect(0, 0, W, H);
+  c.fillStyle = alpha(P.salles.planete, .35); c.fillRect(40, 40, W - 80, H - 80);
   // Terres : on échantillonne le même relief que le globe, projeté à plat
   const pas = 8;
   for (let y = 40; y < H - 40; y += pas) for (let x = 40; x < W - 40; x += pas) {
     const lon = (x / W) * Math.PI * 2 + graine, lat = (y / H - .5) * Math.PI;
     const v = relief(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon));
-    if (v > .45) { c.fillStyle = v > 1.1 ? '#b9a56f' : '#8fae86'; c.fillRect(x, y, pas, pas); }
+    if (v > .45) { c.fillStyle = v > 1.1 ? T['sable-4'] : T['vegetal-10']; c.fillRect(x, y, pas, pas); }
   }
   // Graticule et cadre
-  c.strokeStyle = 'rgba(19,37,75,.35)'; c.lineWidth = 1.5;
+  c.strokeStyle = alpha(P.marine, .35); c.lineWidth = 1.5;
   for (let i = 1; i < 12; i++) { const x = 40 + i * (W - 80) / 12; c.beginPath(); c.moveTo(x, 40); c.lineTo(x, H - 40); c.stroke(); }
   for (let i = 1; i < 6; i++) { const y = 40 + i * (H - 80) / 6; c.beginPath(); c.moveTo(40, y); c.lineTo(W - 40, y); c.stroke(); }
   c.strokeStyle = P.marine; c.lineWidth = 6; c.strokeRect(40, 40, W - 80, H - 80);
@@ -64,15 +65,15 @@ function textureCarte(THREE, P, graine = 1) {
 export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   const scene = new THREE.Group();
   scene.add(rotonde(THREE, P, {
-    rayon: R, hauteur: H, colonnes: 8, segments: 8, style: 'pilastre', mur: '#e4ecf0', plinthe: '#5e4129',
-    corniche: '#f5f7f8', filet: P.or, colonneCouleur: '#f5f7f8', colonneAccent: P.salle, sol: solOcean
+    rayon: R, hauteur: H, colonnes: 8, segments: 8, style: 'pilastre', mur: T['clair-12'], plinthe: T['bois-7'],
+    corniche: T['clair-31'], filet: P.or, colonneCouleur: T['clair-31'], colonneAccent: P.salle, sol: solOcean
   }));
   // Lambris de bois sur le bas des murs
-  const lambris = placer(new THREE.Mesh(new THREE.CylinderGeometry(R - .04, R - .04, 1.2, 8, 1, true), mat(THREE, '#7a5636', { side: THREE.BackSide })), 0, .6, 0);
+  const lambris = placer(new THREE.Mesh(new THREE.CylinderGeometry(R - .04, R - .04, 1.2, 8, 1, true), mat(THREE, T['bois-11'], { side: THREE.BackSide })), 0, .6, 0);
   const cimaise = placer(new THREE.Mesh(new THREE.TorusGeometry(R - .07, .05, 4, 8), metal(THREE, P.or, { metalness: .4 })), 0, 1.2, 0);
   cimaise.rotation.x = Math.PI / 2;
   scene.add(lambris, cimaise);
-  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .4, oculus: 1.1, segments: 8, couleur: '#cfe0ea', nervure: '#f5f7f8' }));
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .4, oculus: 1.1, segments: 8, couleur: T['eau-15'], nervure: T['clair-31'] }));
   const or = metal(THREE, P.or, { metalness: .5, roughness: .45 }), marbre = mat(THREE, P.marbre), marine = mat(THREE, P.marine);
 
   // --- Globe : icosaèdre subdivisé, une couleur par facette (terres / mers / reliefs) ---
@@ -82,7 +83,7 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   globe.add(pied, anneauPied);
   const axe = new THREE.Group(); axe.position.y = 3.3; axe.rotation.z = .41; globe.add(axe);
   const geo = new THREE.IcosahedronGeometry(1.15, 3), pos = geo.attributes.position, cols = [];
-  const mer = new THREE.Color(P.salle), merProfonde = new THREE.Color(P.marine2), terre = new THREE.Color('#8fae86'), haut = new THREE.Color('#c2ad72');
+  const mer = new THREE.Color(P.salle), merProfonde = new THREE.Color(P.marine2), terre = new THREE.Color(T['vegetal-10']), haut = new THREE.Color(T['sable-8']);
   for (let i = 0; i < pos.count; i += 3) {
     let x = 0, y = 0, z = 0;
     for (let k = 0; k < 3; k++) { x += pos.getX(i + k); y += pos.getY(i + k); z += pos.getZ(i + k); }
@@ -129,9 +130,9 @@ export function construire(THREE, P, { rayon: R, hauteur: H }, oeuvre) {
   });
 
   scene.add(
-    new THREE.HemisphereLight('#f6f7ff', P.pierre, 1.5),
-    placer(new THREE.DirectionalLight('#fff4de', 1.1), 2, 10, 4),
-    placer(new THREE.PointLight('#ffe0ad', 12, 0, 2), 0, 3.2, 3.2),
+    new THREE.HemisphereLight(T['clair-35'], P.pierre, 1.5),
+    placer(new THREE.DirectionalLight(T['clair-22'], 1.1), 2, 10, 4),
+    placer(new THREE.PointLight(T['sable-27'], 12, 0, 2), 0, 3.2, 3.2),
     placer(new THREE.PointLight(P.salle, 4, 0, 2), 0, 5.5, -6.5)
   );
 
