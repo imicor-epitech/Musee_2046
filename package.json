@@ -17,8 +17,6 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@fontsource/cormorant-garamond": "^5.3.0",
-    "@fontsource/source-sans-3": "^5.3.1",
     "esbuild": "^0.28.2",
     "three": "^0.187.0"
   }

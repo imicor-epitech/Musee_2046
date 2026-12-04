@@ -49,7 +49,7 @@ window.Salle = (() => {
         <button class="btn ghost sv-texte" type="button" data-version-texte aria-pressed="false" aria-controls="sv-pupitre" hidden>Version texte</button>
       </header>
       <div class="salle-scene" aria-hidden="true"></div>
-      <p class="sv-aide" id="sv-aide" hidden>Glissez pour regarder autour<span class="sv-aide-clavier"> · au clavier : flèches, et Début pour recentrer</span></p>
+      <p class="sv-aide" id="sv-aide" hidden>Glissez pour regarder autour<span class="sv-aide-clavier"> · ou flèches du clavier</span></p>
       <article class="pupitre" id="sv-pupitre">
         <div class="pupitre-vitrail" aria-hidden="true"></div>
         <span class="annee">${o.annee}</span>

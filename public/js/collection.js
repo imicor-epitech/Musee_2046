@@ -10,7 +10,8 @@ window.Musee = (() => {
   const couleur = s => `var(--salle-${s.id}, ${s.couleur})`;
   const accesHtml = o => `<ul class="acces" aria-label="Accessibilité">${o.acces.map(a =>
     `<li><span aria-hidden="true">${ACCES_ICONE[a] || '♿'}</span> ${ACCES[a]}</li>`).join('')}</ul>`;
-  const metaHtml = (o, s) => `<span class="badge ${o.reel ? 'reel' : 'futur'}">${o.reel ? 'Réel' : 'Souvenir du futur'}</span> · ${esc(s.nom)} · ${o.duree} min`;
+  const aile = s => s.nom.replace(/^Salle (du |de la |des )/, '');
+  const metaHtml = (o, s) => `<span class="badge ${o.reel ? 'reel' : 'futur'}">${o.reel ? 'Réel' : 'Souvenir du futur'}</span> · ${esc(aile(s))} · ${o.duree} min`;
 
   // Une œuvre = une porte : fronton, plaque gravée (année + titre), vitrail, double porte, seuil
   function card(o, salles) {
@@ -18,7 +19,6 @@ window.Musee = (() => {
     const el = document.createElement('article');
     el.className = 'oeuvre porte';
     el.id = 'oeuvre-' + o.id;
-    el.dataset.salle = o.salle;
     el.style.setProperty('--c', couleur(s));
     el.innerHTML = `
       <div class="porte-fronton" aria-hidden="true"></div>

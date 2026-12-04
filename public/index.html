@@ -26,7 +26,7 @@
           <li><a href="/#collections">Collections</a></li>
           <li><a href="/portes">Salle des Portes</a></li>
           <li><a href="/archives">Archives scellées</a></li>
-          <li><a href="/copilote">Comment marche notre copilote ?</a></li>
+          <li><a href="/copilote">Le Guide</a></li>
         </ul>
       </nav>
     </div>
@@ -76,11 +76,7 @@
         </div>
         <div class="portique-centre">
           <p class="lead">Nous avons vu 2046. Malgré les crises, l'Humanité a trouvé comment vivre mieux, grâce à des savants un peu fous, des collectifs passionnés et quelques heureux hasards. Ce musée rassemble ce dont nous nous souvenons encore, avant que tout ne s'efface.</p>
-          <p class="notice">Chaque œuvre porte une étiquette : <span class="badge reel">Réel</span> pour ce qui s'est vraiment passé, <span class="badge futur">Souvenir du futur</span> pour ce que nous avons aperçu en 2046 (de la fiction, donc).</p>
-          <div class="hero-actions">
-            <button class="btn" type="button" data-copilot-open aria-controls="copilote" aria-expanded="false">Discuter avec le Guide</button>
-            <button class="btn ghost" type="button" id="pingu-start">🐧 Lancer l'aventure de Pingu</button>
-          </div>
+          <p class="legende"><span class="badge reel">Réel</span> ce qui s'est vraiment passé · <span class="badge futur">Souvenir du futur</span> ce que nous avons aperçu en 2046 (fiction)</p>
         </div>
         <div class="colonnade" aria-hidden="true">
           <div class="colonne"><svg class="chapiteau" viewBox="0 0 120 40"><use href="#chapiteau"/></svg><span class="fut"></span><svg class="base" viewBox="0 0 100 30"><use href="#base"/></svg></div>
@@ -94,7 +90,6 @@
           <li><strong id="nb-oeuvres">18</strong> œuvres</li>
           <li><strong>5</strong> salles</li>
           <li><strong>40</strong> ans d'histoire</li>
-          <li><strong>1</strong> nuit pour tout sauver</li>
         </ul>
         <div class="marches" aria-hidden="true"><span></span><span></span><span></span></div>
       </div>
@@ -104,19 +99,19 @@
       <h2 id="attractions-titre">Les attractions du musée</h2>
       <div class="attractions">
         <article class="attraction">
-          <h3>🚪 La Salle des Portes Temporelles</h3>
+          <h3>La Salle des Portes Temporelles</h3>
           <p>Un labyrinthe où chaque porte change le cours du temps : points, commandes inversées, téléportation… Trouvez la sortie et entrez dans le classement.</p>
           <a class="btn small" href="/portes">Entrer dans le labyrinthe</a>
         </article>
         <article class="attraction">
-          <h3>🔐 Les Archives Scellées de 2046</h3>
+          <h3>Les Archives Scellées de 2046</h3>
           <p>Un conservateur a verrouillé le dossier « Avenir ». Trois énigmes de cybersécurité vous séparent des archives secrètes.</p>
           <a class="btn small" href="/archives">Forcer les archives</a>
         </article>
         <article class="attraction">
-          <h3>🐧 L'aventure de Pingu</h3>
+          <h3>L'aventure de Pingu</h3>
           <p>Pingu, la mascotte de KPS, a perdu ses souvenirs du futur dans cette page. Les titres, cartes et boutons deviennent ses plateformes.</p>
-          <button class="btn small" type="button" id="pingu-start-2">Jouer ici même</button>
+          <button class="btn small" type="button" id="pingu-start">Jouer ici même</button>
         </article>
       </div>
     </section>
@@ -139,12 +134,12 @@
   </footer>
 
   <button class="copilot-launcher" type="button" data-copilot-open aria-controls="copilote" aria-expanded="false">
-    <span aria-hidden="true">💬</span> Discuter avec le Guide
+    Discuter avec le Guide
   </button>
   <section id="copilote" class="panel copilot copilot-window" aria-labelledby="copilote-titre" role="dialog" aria-modal="false" tabindex="-1" hidden>
     <header class="copilot-window-header">
       <div>
-        <h2 id="copilote-titre">🧭 Le Guide</h2>
+        <h2 id="copilote-titre">Le Guide</h2>
         <p class="ai-state" id="ai-state" role="status"><span class="dot" aria-hidden="true"></span> Connexion…</p>
       </div>
       <button class="copilot-close" type="button" id="copilot-close" aria-label="Fermer le Guide">×</button>

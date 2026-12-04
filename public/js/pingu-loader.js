@@ -12,7 +12,7 @@
     });
     loading.then(() => window.PinguGame.start()).catch(e => console.warn('[pingu]', e.message));
   }
-  ['pingu-start', 'pingu-start-2'].forEach(id => document.getElementById(id)?.addEventListener('click', start));
+  ['pingu-start'].forEach(id => document.getElementById(id)?.addEventListener('click', start));
   // Code caché : taper « pingu » n'importe où lance l'aventure
   let buf = '';
   addEventListener('keydown', e => {

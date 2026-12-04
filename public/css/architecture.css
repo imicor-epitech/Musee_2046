@@ -52,8 +52,7 @@
 }
 .portique-centre { padding: clamp(1.2rem, 3vw, 2.2rem) 0 clamp(1rem, 3vw, 2rem); text-align: center; }
 .portique-centre .lead { margin: 0 auto 1rem; color: var(--marine-2); }
-.portique-centre .notice { text-align: left; max-width: 60ch; margin: 0 auto; }
-.portique-centre .hero-actions { justify-content: center; margin-top: 1.3rem; }
+.legende { margin: 0 auto; max-width: 60ch; font-size: .95rem; color: var(--texte-doux); }
 
 /* Perron : stylobate (chiffres gravés) + trois marches */
 .perron .stats {
@@ -192,6 +191,19 @@
 .acces li {
   display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 600; color: var(--marine);
   padding: .15rem .55rem; border: 1px solid var(--or); border-radius: 2px; background: var(--ivoire);
+}
+
+/* Petits écrans : la porte à gauche, le cartel à droite (la page reste courte) */
+@media (max-width: 560px) {
+  .grid { gap: 1.6rem; }
+  .oeuvre.porte { display: grid; grid-template-columns: 38% 1fr; grid-template-areas: "fronton fronton" "plaque plaque" "baie seuil"; }
+  .porte-fronton { grid-area: fronton; height: 20px; margin-inline: 10%; }
+  .porte-plaque { grid-area: plaque; }
+  .porte-plaque h3 { min-height: 0; font-size: 1.2rem; }
+  .porte-baie { grid-area: baie; margin: 0 0 0 4%; padding: 5px 5px 0; align-self: start; }
+  .porte-seuil { grid-area: seuil; margin: 0; border-top: 0; border-left: 4px solid var(--pierre); padding: .6rem .7rem; }
+  .porte-seuil .resume { font-size: .9rem; }
+  .acces li { font-size: .78rem; padding: .1rem .45rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
