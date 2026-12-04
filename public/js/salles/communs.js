@@ -1,16 +1,43 @@
 // Salle des Communs : bibliothèque. Étagères en arc (tous les livres en un seul InstancedMesh),
 // tables de lecture avec lampes, grand livre ouvert sous l'oculus, pages qui flottent dans le puits de lumière.
-import { rotonde, coupole, contreMur, mat, metal, placer } from './commun.js';
+import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
 
-export const config = { rayon: 8, hauteur: 4.4 };
+// Ambiance de bibliothèque : parquet, bois sombre, lumière ambrée, cartel papier à l'encre brune
+export const config = P => ({
+  rayon: 8, hauteur: 4.4, fond: '#2a1f17',
+  cartel: { fond: '#fbf3e2', encre: '#3a2a1c', encre2: '#4a3a2a', accent: '#7a4a1e', filet: '#8a6a3a', bandeau: P.salle, veines: '#efe2c8' },
+  pupitre: { pied: '#6b4a32', socle: '#4e3423', cadre: P.or }
+});
 
-export function construire(THREE, P) {
-  const { rayon: R, hauteur: H } = config;
+// Sol : parquet à bâtons rompus, bordure de bois sombre, grand tapis rond à la couleur de la salle
+function solParquet(c, n, P) {
+  const m = n / 2, L = 64, l = 16, bois = ['#a67c52', '#93693f', '#b88a5c', '#9c7148'];
+  c.fillStyle = '#7d5735'; c.fillRect(0, 0, n, n);
+  let k = 0;
+  for (let y = -L; y < n + L; y += l * 2) for (let x = -L; x < n + L; x += L) {
+    for (const [dx, sens] of [[0, 1], [L / 2, -1]]) {
+      c.save(); c.translate(x + dx, y); c.rotate(sens * Math.PI / 4);
+      c.fillStyle = bois[k++ % 4]; c.fillRect(0, 0, L * .7, l - 1.5); c.restore();
+    }
+  }
+  anneau(c, m, 490, 30, '#4e3423'); anneau(c, m, 474, 3, P.or);
+  c.beginPath(); c.arc(m, m, 330, 0, 7); c.fillStyle = '#9e6b76'; c.fill();   // tapis : rose de la salle, assombri pour la lumière ambrée
+  anneau(c, m, 330, 22, '#7c4a4f'); anneau(c, m, 314, 3, P.or); anneau(c, m, 342, 3, P.or);
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    c.beginPath(); c.arc(m + Math.cos(a) * 260, m + Math.sin(a) * 260, 12, 0, 7); c.fillStyle = i % 2 ? P.orClair : '#7c4a4f'; c.fill();
+  }
+  c.beginPath();
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? 70 : 150; c.lineTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr); }
+  c.closePath(); c.fillStyle = '#efe2c8'; c.fill(); c.strokeStyle = P.or; c.lineWidth = 3; c.stroke();
+}
+
+export function construire(THREE, P, { rayon: R, hauteur: H }) {
   const scene = new THREE.Group();
-  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 0 }));
+  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 0, mur: '#efe3cf', plinthe: '#4e3423', corniche: '#e9dcc2', filet: P.or, sol: solParquet }));
   const aplat = .38;
-  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat, oculus: 1.2 }));
-  const marine = mat(THREE, P.marine, { roughness: .7 }), or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat, oculus: 1.2, couleur: '#f1e4cc', nervure: '#d9c49a' }));
+  const marine = mat(THREE, '#5a3d2b', { roughness: .7 }), or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
   const marbre = mat(THREE, P.marbre);
 
   // --- Étagères et livres ---
@@ -91,7 +118,7 @@ export function construire(THREE, P) {
   }
 
   scene.add(
-    new THREE.HemisphereLight('#fff6e6', P.pierre, 1.5),
+    new THREE.HemisphereLight('#ffe9c8', '#4e3423', 1.3),
     placer(new THREE.DirectionalLight('#ffe9c0', 1.2), 0, 12, 0),
     placer(new THREE.PointLight('#ffd9a0', 12, 0, 2), 0, 3.2, 3.2),
     placer(new THREE.PointLight('#ffcf85', 5, 0, 2), -3.3, 1.6, -.6),

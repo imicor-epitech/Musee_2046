@@ -28,10 +28,13 @@ export async function monter(conteneur, { oeuvre, salle, reduit }) {
   const canvas = renderer.domElement;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(mod.config.ciel || P.pierre);
-  const salle3d = mod.construire(THREE, P);
+  // Ambiance propre à chaque salle : couleur de fond, brouillard, style du cartel et du pupitre
+  const cfg = typeof mod.config === 'function' ? mod.config(P) : mod.config;
+  scene.background = new THREE.Color(cfg.ciel || cfg.fond || P.pierre);
+  if (cfg.brouillard) scene.fog = new THREE.Fog(...cfg.brouillard);
+  const salle3d = mod.construire(THREE, P, cfg);
   scene.add(salle3d.scene);
-  const lutrin = pupitre(THREE, P, await texturePupitre(THREE, P, { oeuvre, salle }));
+  const lutrin = pupitre(THREE, P, await texturePupitre(THREE, P, { oeuvre, salle, style: cfg.cartel }), cfg.pupitre);
   lutrin.position.z = POS_PUPITRE;
   scene.add(lutrin);
 
@@ -43,7 +46,7 @@ export async function monter(conteneur, { oeuvre, salle, reduit }) {
   function cadrer(w, h) {
     camera.aspect = w / h;
     const demiL = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    const dist = THREE.MathUtils.clamp((CARTEL.l + .5) / (2 * demiL), 3.6, mod.config.rayon - 2);
+    const dist = THREE.MathUtils.clamp((CARTEL.l + .5) / (2 * demiL), 3.6, cfg.rayon - 2);
     oeil.z = POS_PUPITRE + dist;
     pitch0 = Math.atan2(cible.y - oeil.y, dist);
     camera.updateProjectionMatrix();

@@ -1,13 +1,77 @@
 // Salle du Vivant : serre-laboratoire. Rotonde sous une verrière à armature blanche, plantes en pots,
 // paillasse avec verrerie, microscope, et une double hélice d'ADN qui tourne derrière le pupitre.
-import { rotonde, mat, metal, placer } from './commun.js';
+import { rotonde, mat, metal, placer, anneau } from './commun.js';
 
-export const config = { rayon: 8, hauteur: 3.6, ciel: '#dcebe3' };
+// Ambiance de serre : lumière verte et dorée, fonte peinte, terre cuite, cartel vert profond
+export const config = P => ({
+  rayon: 8, hauteur: 3.6, ciel: '#dcebe3', brouillard: ['#dcebe3', 14, 42],
+  cartel: { fond: '#f7f4ea', encre: '#1f3b2c', encre2: '#2f4a3a', accent: P.orTexte, filet: '#6f9a7c', bandeau: P.salle, veines: '#dbe6d8' },
+  pupitre: { pied: '#c98e6b', socle: '#a9694c', cadre: '#4f6f59' }
+});
 
-export function construire(THREE, P) {
-  const { rayon: R, hauteur: H } = config;
+// Sol : tomettes hexagonales en terre cuite, frise de feuilles, rosace végétale
+function solTomettes(c, n, P) {
+  const m = n / 2, t = 30, h = t * Math.sqrt(3);
+  c.fillStyle = '#e8d5bf'; c.fillRect(0, 0, n, n);
+  const teintes = ['#c98e6b', '#d9a583', '#b97c5e', '#e8d5bf'];
+  for (let row = 0, y = 0; y < n + h; row++, y += h / 2) for (let x = (row % 2) * t * 1.5; x < n + t * 2; x += t * 3) {
+    c.beginPath();
+    for (let k = 0; k < 6; k++) c.lineTo(x + Math.cos(k * Math.PI / 3) * (t - 1.5), y + Math.sin(k * Math.PI / 3) * (t - 1.5));
+    c.closePath(); c.fillStyle = teintes[(row * 7 + Math.floor(x / t)) % 4]; c.fill();
+  }
+  // Frise : bande verte et feuilles
+  anneau(c, m, 470, 46, '#5f8f6e'); anneau(c, m, 494, 3, P.or); anneau(c, m, 446, 3, P.or);
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * Math.PI * 2;
+    c.save(); c.translate(m + Math.cos(a) * 470, m + Math.sin(a) * 470); c.rotate(a + (i % 2 ? .5 : -.5));
+    c.beginPath(); c.ellipse(0, 0, 16, 7, 0, 0, 7); c.fillStyle = i % 2 ? '#a7c9a4' : P.orClair; c.fill(); c.restore();
+  }
+  // Rosace de feuilles au centre
+  for (let i = 0; i < 12; i++) {
+    c.save(); c.translate(m, m); c.rotate(i * Math.PI / 6);
+    c.beginPath(); c.ellipse(0, -95, 30, 90, 0, 0, 7); c.fillStyle = i % 2 ? '#7fa58f' : '#5f8f6e'; c.fill();
+    c.strokeStyle = P.or; c.lineWidth = 2; c.stroke(); c.restore();
+  }
+  c.beginPath(); c.arc(m, m, 40, 0, 7); c.fillStyle = P.orClair; c.fill();
+}
+
+export function construire(THREE, P, { rayon: R, hauteur: H }) {
   const scene = new THREE.Group();
-  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 10 }));
+  scene.add(rotonde(THREE, P, {
+    rayon: R, hauteur: H, colonnes: 16, style: 'fonte', mur: '#eef3ea', plinthe: '#b97c5e', corniche: '#f4f7f2', filet: '#6f9a7c',
+    colonneCouleur: '#e9efe6', colonneAccent: '#6f9a7c', sol: solTomettes
+  }));
+
+  // --- Bassin aux nénuphars, entre le pupitre et l'hélice ---
+  const bassin = new THREE.Group(); bassin.position.set(0, 0, -1.2);
+  bassin.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, .32, 24), mat(THREE, '#e9e3d6')), 0, .16, 0));
+  const margelle = new THREE.Mesh(new THREE.TorusGeometry(1.12, .08, 4, 24), mat(THREE, '#b97c5e')); margelle.rotation.x = Math.PI / 2; margelle.position.y = .33;
+  const eau = placer(new THREE.Mesh(new THREE.CircleGeometry(1.06, 24), new THREE.MeshStandardMaterial({ color: '#79aa9d', roughness: .1, metalness: .3 })), 0, .3, 0);
+  eau.rotation.x = -Math.PI / 2;
+  bassin.add(margelle, eau);
+  const nenuphars = [];
+  for (let i = 0; i < 5; i++) {
+    const n = new THREE.Mesh(new THREE.CircleGeometry(.16 + (i % 2) * .05, 7, .3, Math.PI * 1.8), mat(THREE, i % 2 ? '#5f8f6e' : '#7fa58f', { side: THREE.DoubleSide }));
+    n.rotation.x = -Math.PI / 2; n.position.set(Math.cos(i * 1.3) * .6, .31, Math.sin(i * 1.3) * .55);
+    bassin.add(n); nenuphars.push(n);
+  }
+  bassin.add(placer(new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), mat(THREE, '#f2c7d0')), nenuphars[0].position.x, .36, nenuphars[0].position.z));
+  scene.add(bassin);
+
+  // --- Suspensions végétales sous la verrière ---
+  const suspensions = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI * (1.15 + i * .14), g = new THREE.Group();
+    g.position.set(Math.cos(a) * 4.8, 0, Math.sin(a) * 4.8);
+    g.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1.6, 4), mat(THREE, '#6f9a7c')), 0, 3.7, 0));
+    g.add(placer(new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(THREE, '#b97c5e')), 0, 2.95, 0));
+    for (let k = 0; k < 5; k++) {
+      const f = new THREE.Mesh(new THREE.ConeGeometry(.06, .6, 4), mat(THREE, k % 2 ? '#5f8f6e' : P.salle));
+      f.rotation.x = Math.PI; f.position.set(Math.cos(k * 1.26) * .16, 2.62 - (k % 2) * .15, Math.sin(k * 1.26) * .16);
+      g.add(f);
+    }
+    scene.add(g); suspensions.push(g);
+  }
 
   // --- Verrière : verre teinté + armature (méridiens et parallèles) ---
   const verriere = new THREE.Group(); verriere.position.y = H;
@@ -112,6 +176,8 @@ export function construire(THREE, P) {
     scene,
     animer(t) {
       helice.rotation.y = t * .4;
+      nenuphars.forEach((n, i) => { n.rotation.z = Math.sin(t * .3 + i) * .3; });
+      suspensions.forEach((g, i) => { g.rotation.y = Math.sin(t * .4 + i) * .15; });
       plantes.forEach((f, i) => { f.rotation.z = Math.sin(t * .8 + i) * .04; });
     }
   };

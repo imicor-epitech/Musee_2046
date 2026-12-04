@@ -1,9 +1,38 @@
 // Salle de la Planète : salle des cartes. Grand globe low-poly qui tourne derrière le pupitre,
 // tables de cartes, cartes murales encadrées, éoliennes miniatures, coupole à caissons.
 // Les continents sont imaginaires et stylisés (aucune carte réelle n'est reproduite).
-import { rotonde, coupole, contreMur, mat, metal, placer } from './commun.js';
+import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
 
-export const config = { rayon: 8, hauteur: 4.2 };
+// Ambiance de cabinet de cartographe : salle octogonale, lambris de bois, voûte peinte en ciel, cartel parchemin
+export const config = P => ({
+  rayon: 8, hauteur: 4.2, fond: '#dfe8ee',
+  cartel: { fond: '#f3ead6', encre: P.marine, encre2: '#33435f', accent: '#6b4e1e', filet: '#8a6a3a', bandeau: P.salle, veines: '#e5d6b6' },
+  pupitre: { pied: '#7a5636', socle: '#5e4129', cadre: '#4a3220', cadreMetal: false }
+});
+
+// Sol : mosaïque de vagues (écailles) et grande rose des vents
+function solOcean(c, n, P) {
+  const m = n / 2;
+  c.fillStyle = '#5f8aa1'; c.fillRect(0, 0, n, n);
+  const r = 26;
+  for (let row = 0; row * r < n + r; row++) for (let x = (row % 2) * r; x < n + r * 2; x += r * 2) {
+    c.beginPath(); c.arc(x, row * r, r - 2, Math.PI, 0); c.strokeStyle = row % 3 ? '#7d9fb3' : '#a9c3d1'; c.lineWidth = 3; c.stroke();
+  }
+  anneau(c, m, 480, 40, '#2b4f66'); anneau(c, m, 502, 4, P.or); anneau(c, m, 458, 4, P.or);
+  c.beginPath(); c.arc(m, m, 300, 0, 7); c.fillStyle = '#efe6cf'; c.fill();
+  anneau(c, m, 300, 6, P.or); anneau(c, m, 270, 2, '#8a6a3a');
+  for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2 - Math.PI / 2, rr = i % 8 === 0 ? 260 : i % 4 === 0 ? 200 : i % 2 === 0 ? 150 : 110;
+    c.beginPath(); c.moveTo(m, m);
+    c.lineTo(m + Math.cos(a - .09) * 40, m + Math.sin(a - .09) * 40); c.lineTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr);
+    c.lineTo(m + Math.cos(a + .09) * 40, m + Math.sin(a + .09) * 40); c.closePath();
+    c.fillStyle = i % 2 ? '#7d9fb3' : (i % 4 ? P.orClair : P.marine); c.fill();
+    c.strokeStyle = '#8a6a3a'; c.lineWidth = 1.5; c.stroke();
+  }
+  c.fillStyle = P.marine; c.font = '700 54px "Cormorant Garamond", Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [['N', 0], ['E', 1], ['S', 2], ['O', 3]].forEach(([l, k]) => { const a = k * Math.PI / 2 - Math.PI / 2; c.fillText(l, m + Math.cos(a) * 285 * .82 + 0, m + Math.sin(a) * 285 * .82 + 0); });
+  c.beginPath(); c.arc(m, m, 18, 0, 7); c.fillStyle = P.or; c.fill();
+}
 
 // Bruit déterministe simple (somme de sinus) pour dessiner terres et mers
 const relief = (x, y, z) => Math.sin(x * 2.1 + 1.3) * Math.cos(y * 2.7) + Math.sin(z * 2.4 + y * 1.1) * .8 + Math.sin(x * 4.3 - z * 3.1) * .35;
@@ -30,11 +59,18 @@ function textureCarte(THREE, P, graine = 1) {
   return t;
 }
 
-export function construire(THREE, P) {
-  const { rayon: R, hauteur: H } = config;
+export function construire(THREE, P, { rayon: R, hauteur: H }) {
   const scene = new THREE.Group();
-  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 12 }));
-  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .4, oculus: 1.1 }));
+  scene.add(rotonde(THREE, P, {
+    rayon: R, hauteur: H, colonnes: 8, segments: 8, style: 'pilastre', mur: '#e4ecf0', plinthe: '#5e4129',
+    corniche: '#f5f7f8', filet: P.or, colonneCouleur: '#f5f7f8', colonneAccent: P.salle, sol: solOcean
+  }));
+  // Lambris de bois sur le bas des murs
+  const lambris = placer(new THREE.Mesh(new THREE.CylinderGeometry(R - .04, R - .04, 1.2, 8, 1, true), mat(THREE, '#7a5636', { side: THREE.BackSide })), 0, .6, 0);
+  const cimaise = placer(new THREE.Mesh(new THREE.TorusGeometry(R - .07, .05, 4, 8), metal(THREE, P.or, { metalness: .4 })), 0, 1.2, 0);
+  cimaise.rotation.x = Math.PI / 2;
+  scene.add(lambris, cimaise);
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .4, oculus: 1.1, segments: 8, couleur: '#cfe0ea', nervure: '#f5f7f8' }));
   const or = metal(THREE, P.or, { metalness: .5, roughness: .45 }), marbre = mat(THREE, P.marbre), marine = mat(THREE, P.marine);
 
   // --- Globe : icosaèdre subdivisé, une couleur par facette (terres / mers / reliefs) ---
@@ -83,11 +119,11 @@ export function construire(THREE, P) {
   });
 
   // --- Cartes murales encadrées, entre les colonnes du fond ---
-  [-.79, -.26, .26, .79].forEach((a, i) => {
+  [-1.18, -.39, .39, 1.18].forEach((a, i) => {   // au centre des pans de l'octogone
     const cadre = new THREE.Group();
     cadre.add(new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, .06), or));
     cadre.add(placer(new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1), new THREE.MeshBasicMaterial({ map: textureCarte(THREE, P, 3 + i), toneMapped: false })), 0, 0, .035));
-    scene.add(contreMur(cadre, a, R - .12, 2.2));
+    scene.add(contreMur(cadre, a, R * Math.cos(Math.PI / 8) - .1, 2.3));
   });
 
   scene.add(

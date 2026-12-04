@@ -1,8 +1,32 @@
 // Salle du Réseau : salle des machines. Baies de serveurs en arc (LED qui clignotent, un seul InstancedMesh),
 // console centrale avec écran, câbles au sol parcourus de « paquets », constellation de nœuds sous la coupole.
-import { rotonde, coupole, contreMur, mat, metal, placer } from './commun.js';
+import { rotonde, coupole, contreMur, mat, metal, placer, anneau } from './commun.js';
 
-export const config = { rayon: 8, hauteur: 3.8 };
+// Ambiance de salle des machines : graphite et ocre, faux plancher, anneau de LED, cartel façon écran
+export const config = P => ({
+  rayon: 8, hauteur: 3.8, fond: '#1d2129', brouillard: ['#1d2129', 10, 24],
+  cartel: { fond: '#1b2130', encre: '#f3efe4', encre2: '#d7d9e0', accent: '#e2c77d', filet: P.salle, bandeau: P.salle, veines: '#232a3a' },
+  pupitre: { pied: '#2b313d', socle: '#1f242d', cadre: P.salle }
+});
+
+// Sol : faux plancher technique (dalles, dalles perforées) et pistes de circuit ocre depuis le centre
+function solTechnique(c, n, P) {
+  const m = n / 2, d = 64;
+  c.fillStyle = '#262b34'; c.fillRect(0, 0, n, n);
+  for (let y = 0; y < n; y += d) for (let x = 0; x < n; x += d) {
+    c.fillStyle = (x / d + y / d) % 2 ? '#353b47' : '#30353f'; c.fillRect(x + 2, y + 2, d - 4, d - 4);
+    if ((x * 7 + y * 3) % 5 === 0) { c.fillStyle = '#262b34'; for (let i = 10; i < d - 6; i += 9) for (let j = 10; j < d - 6; j += 9) c.fillRect(x + i, y + j, 3, 3); }
+  }
+  c.strokeStyle = P.salle; c.lineWidth = 4; c.lineCap = 'round';
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2, r1 = 120, r2 = 250 + (i % 3) * 70, coude = (i % 2 ? .18 : -.18);
+    const p = (r, an) => [m + Math.cos(an) * r, m + Math.sin(an) * r];
+    c.beginPath(); c.moveTo(...p(r1, a)); c.lineTo(...p(r2, a)); c.lineTo(...p(r2 + 60, a + coude)); c.stroke();
+    c.beginPath(); c.arc(...p(r2 + 60, a + coude), 9, 0, 7); c.fillStyle = '#e2c77d'; c.fill();
+  }
+  anneau(c, m, 120, 6, P.salle); anneau(c, m, 470, 8, P.salle); anneau(c, m, 490, 2, '#e2c77d');
+  c.beginPath(); c.arc(m, m, 70, 0, 7); c.fillStyle = '#1b2130'; c.fill(); anneau(c, m, 70, 3, '#e2c77d');
+}
 
 function textureEcran(THREE, P) {
   const W = 512, H = 320, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -19,12 +43,17 @@ function textureEcran(THREE, P) {
   return t;
 }
 
-export function construire(THREE, P) {
-  const { rayon: R, hauteur: H } = config;
+export function construire(THREE, P, { rayon: R, hauteur: H }) {
   const scene = new THREE.Group();
-  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 12 }));
-  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .35, oculus: .9 }));
-  const marine = mat(THREE, P.marine, { roughness: .6 }), marine2 = mat(THREE, P.marine2, { roughness: .6 });
+  scene.add(rotonde(THREE, P, {
+    rayon: R, hauteur: H, colonnes: 12, segments: 12, style: 'pilastre', mur: '#2a2f39', plinthe: '#1f242d',
+    corniche: '#3a414e', filet: P.salle, colonneCouleur: '#3a414e', colonneAccent: P.salle, sol: solTechnique
+  }));
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat: .35, oculus: .9, segments: 12, couleur: '#262b34', nervure: '#3a414e', lumiere: '#ffe3a0' }));
+  // Anneau de LED sous la corniche
+  const led = placer(new THREE.Mesh(new THREE.TorusGeometry(R - .35, .03, 4, 12), new THREE.MeshBasicMaterial({ color: '#e2c77d', toneMapped: false })), 0, H - .45, 0);
+  led.rotation.x = Math.PI / 2; scene.add(led);
+  const marine = mat(THREE, '#2b313d', { roughness: .6 }), marine2 = mat(THREE, '#3a414e', { roughness: .6 });
   const or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
 
   // --- Baies de serveurs ---
@@ -91,7 +120,7 @@ export function construire(THREE, P) {
   scene.add(reseau);
 
   scene.add(
-    new THREE.HemisphereLight('#eef1ff', P.pierre, 1.3),
+    new THREE.HemisphereLight('#c7cfe0', '#1d2129', 1.0),
     placer(new THREE.DirectionalLight('#f3f0ff', .9), -3, 10, 5),
     placer(new THREE.PointLight('#ffe0ad', 12, 0, 2), 0, 3.2, 3.2),
     placer(new THREE.PointLight(P.salle, 8, 0, 2), 0, 2.5, -4)
