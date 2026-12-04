@@ -1,0 +1,111 @@
+// Salle des Communs : bibliothèque. Étagères en arc (tous les livres en un seul InstancedMesh),
+// tables de lecture avec lampes, grand livre ouvert sous l'oculus, pages qui flottent dans le puits de lumière.
+import { rotonde, coupole, contreMur, mat, metal, placer } from './commun.js';
+
+export const config = { rayon: 8, hauteur: 4.4 };
+
+export function construire(THREE, P) {
+  const { rayon: R, hauteur: H } = config;
+  const scene = new THREE.Group();
+  scene.add(rotonde(THREE, P, { rayon: R, hauteur: H, colonnes: 0 }));
+  const aplat = .38;
+  scene.add(coupole(THREE, P, { rayon: R, hauteur: H, aplat, oculus: 1.2 }));
+  const marine = mat(THREE, P.marine, { roughness: .7 }), or = metal(THREE, P.or, { metalness: .5, roughness: .45 });
+  const marbre = mat(THREE, P.marbre);
+
+  // --- Étagères et livres ---
+  const UNITES = 11, ECART = .36, L = 2.55, ETAGES = 5, HE = .66;
+  const couleurs = [P.marine, P.marine2, P.salle, P.or, P.orFonce, P.pierreOmbre, '#7c4a4f', '#5f7a68', '#a8885a'].map(c => new THREE.Color(c));
+  const livres = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .8, flatShading: true }), UNITES * ETAGES * 30);
+  const tmp = new THREE.Object3D();
+  let n = 0, graine = 7;
+  const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  for (let u = 0; u < UNITES; u++) {
+    const meuble = new THREE.Group();
+    meuble.add(placer(new THREE.Mesh(new THREE.BoxGeometry(L, ETAGES * HE + .2, .08), marine), 0, (ETAGES * HE + .2) / 2, -.22));
+    for (const s of [-1, 1]) meuble.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.08, ETAGES * HE + .3, .5), marine), s * L / 2, (ETAGES * HE + .3) / 2, 0));
+    meuble.add(placer(new THREE.Mesh(new THREE.BoxGeometry(L + .2, .08, .56), or), 0, ETAGES * HE + .32, 0));
+    for (let k = 0; k <= ETAGES; k++) meuble.add(placer(new THREE.Mesh(new THREE.BoxGeometry(L, .04, .46), marine), 0, .1 + k * HE, 0));
+    contreMur(meuble, (u - (UNITES - 1) / 2) * ECART, R - .45, 0);
+    meuble.updateMatrixWorld(true);
+    scene.add(meuble);
+    for (let k = 0; k < ETAGES; k++) {
+      let x = -L / 2 + .08;
+      while (x < L / 2 - .14 && n < livres.count) {
+        const w = .05 + alea() * .06, h = .34 + alea() * .22, penche = alea() > .93 ? .18 : 0;
+        tmp.position.set(x + w / 2, .12 + k * HE + h / 2, -.03);
+        tmp.rotation.set(0, 0, penche);
+        tmp.scale.set(w, h, .3);
+        tmp.updateMatrix();
+        tmp.matrix.premultiply(meuble.matrix);
+        livres.setMatrixAt(n, tmp.matrix);
+        livres.setColorAt(n, couleurs[(alea() * couleurs.length) | 0]);
+        n++;
+        x += w + .004 + (alea() > .9 ? .12 : 0);
+      }
+    }
+  }
+  livres.count = n;
+  scene.add(livres);
+
+  // --- Tables de lecture avec lampe et piles de livres ---
+  const abatJour = new THREE.MeshStandardMaterial({ color: P.orClair, emissive: P.orClair, emissiveIntensity: .7, flatShading: true });
+  [[-3.3, .45], [3.3, -.45]].forEach(([x, rot]) => {
+    const t = new THREE.Group(); t.position.set(x, 0, -.6); t.rotation.y = rot;
+    t.add(placer(new THREE.Mesh(new THREE.BoxGeometry(2, .08, 1), marine), 0, .86, 0));
+    for (const [px, pz] of [[-.9, -.4], [.9, -.4], [-.9, .4], [.9, .4]]) t.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.07, .82, .07), marine), px, .41, pz));
+    t.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .45, 6), or), -.6, 1.12, -.2));
+    t.add(placer(new THREE.Mesh(new THREE.ConeGeometry(.2, .2, 8, 1, true), abatJour), -.6, 1.38, -.2));
+    for (let i = 0; i < 4; i++) {
+      const l = placer(new THREE.Mesh(new THREE.BoxGeometry(.42 - i * .03, .07, .3), mat(THREE, [P.marine2, P.salle, P.orFonce, P.veine][i])), .55, .94 + i * .07, .1);
+      l.rotation.y = i * .25; t.add(l);
+    }
+    scene.add(t);
+  });
+
+  // --- Grand livre ouvert sur son socle ---
+  const livre = new THREE.Group(); livre.position.set(0, 0, -3.3);
+  livre.add(placer(new THREE.Mesh(new THREE.CylinderGeometry(.4, .75, 2.8, 10), marbre), 0, 1.4, 0));
+  // L'ouvrage, surélevé et incliné vers le visiteur pour dépasser au-dessus du pupitre
+  const ouvrage = new THREE.Group(); ouvrage.position.y = 2.95; ouvrage.rotation.x = .75; livre.add(ouvrage);
+  const page = mat(THREE, '#fffaf0'), couv = mat(THREE, P.marine);
+  for (const s of [-1, 1]) {
+    const moitie = new THREE.Group(); moitie.rotation.z = s * -.18;
+    moitie.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.85, .03, 1.1), couv), s * .43, -.02, 0));
+    moitie.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.8, .09, 1.02), page), s * .41, .04, 0));
+    ouvrage.add(moitie);
+  }
+  ouvrage.add(placer(new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .5), or), .05, .1, .55));
+  scene.add(livre);
+
+  // --- Puits de lumière depuis l'oculus, pages qui flottent ---
+  const haut = H + R * aplat;
+  const faisceau = placer(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.9, haut, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: '#ffe9b8', transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide })), 0, haut / 2, -.6);
+  scene.add(faisceau);
+  const pages = [], geoPage = new THREE.PlaneGeometry(.2, .26), matPage = new THREE.MeshStandardMaterial({ color: '#fffaf0', side: THREE.DoubleSide, flatShading: true });
+  for (let i = 0; i < 9; i++) {
+    const p = new THREE.Mesh(geoPage, matPage);
+    p.userData = { a: i * 2.1, r: .4 + (i % 3) * .35, v: .12 + (i % 4) * .03, h: i / 9 };
+    scene.add(p); pages.push(p);
+  }
+
+  scene.add(
+    new THREE.HemisphereLight('#fff6e6', P.pierre, 1.5),
+    placer(new THREE.DirectionalLight('#ffe9c0', 1.2), 0, 12, 0),
+    placer(new THREE.PointLight('#ffd9a0', 12, 0, 2), 0, 3.2, 3.2),
+    placer(new THREE.PointLight('#ffcf85', 5, 0, 2), -3.3, 1.6, -.6),
+    placer(new THREE.PointLight('#ffcf85', 5, 0, 2), 3.3, 1.6, -.6)
+  );
+
+  return {
+    scene,
+    animer(t) {
+      pages.forEach(p => {
+        const { a, r, v, h } = p.userData, f = (t * v * .25 + h) % 1;
+        p.position.set(Math.cos(a + t * .2) * r, 1.3 + f * (haut - 2), -.6 + Math.sin(a + t * .2) * r);
+        p.rotation.set(t * .5 + a, t * .3, Math.sin(t + a) * .5);
+      });
+    }
+  };
+}

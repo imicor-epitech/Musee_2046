@@ -1,0 +1,271 @@
+/* =====================================================================
+   Musée 2046 · Architecture néoclassique de l'accueil
+   Façade (fronton, entablement, colonnes ioniques, marches),
+   ailes (filtres des salles) et portes (cartes des œuvres).
+   Couleurs et durées : uniquement des variables de theme.css.
+   ===================================================================== */
+
+/* ---------- Façade ---------- */
+.facade { margin: 2.5rem 0 1rem; filter: drop-shadow(0 18px 22px rgba(60, 48, 25, .10)); }
+.facade > .fronton, .facade > .entablement, .facade > .portique { margin-inline: 4%; }
+
+.fronton { position: relative; height: clamp(64px, 13vw, 150px); }
+.fronton svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.fronton .f-corniche { fill: var(--marbre); stroke: var(--veine); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fronton .f-tympan { fill: var(--pierre); stroke: var(--pierre-ombre); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fronton .f-filet { fill: none; stroke: var(--or); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.fronton .f-acrotere { fill: var(--or); }
+.fronton-inscription {
+  position: absolute; left: 0; right: 0; bottom: 24%; text-align: center;
+  font-family: var(--serif); font-weight: 700; letter-spacing: .4em; padding-left: .4em;
+  font-size: clamp(.6rem, 1.9vw, 1.25rem); color: var(--or-texte); text-shadow: 0 1px 0 #fff;
+}
+
+.entablement {
+  position: relative; text-align: center; background: var(--marbre);
+  border: 1px solid var(--veine); padding: 1.6rem 1rem 1.3rem;
+}
+/* Denticules sous la corniche, puis les trois fasces de l'architrave */
+.entablement::before, .entablement::after { content: ""; position: absolute; left: 0; right: 0; }
+.entablement::before { top: 0; height: 10px; background: repeating-linear-gradient(90deg, var(--pierre-ombre) 0 9px, transparent 9px 16px); border-bottom: 1px solid var(--veine); }
+.entablement::after { bottom: -13px; height: 12px; background: linear-gradient(var(--marbre) 0 3px, var(--veine) 3px 4px, var(--marbre) 4px 7px, var(--veine) 7px 8px, var(--marbre) 8px 11px, var(--veine) 11px 12px); margin-inline: 1.5%; }
+.entablement .kicker { margin: 0 0 .3rem; }
+.entablement h1 { margin: 0 auto; max-width: 22ch; font-size: clamp(1.8rem, 4.6vw, 3.2rem); letter-spacing: .01em; text-shadow: 0 1px 0 #fff; }
+.entablement h1 .annee { display: block; margin-top: .25rem; font-size: .5em; letter-spacing: .35em; color: var(--or-texte); }
+
+/* Portique : colonnes de chaque côté, mur en retrait au centre */
+.portique {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(.6rem, 2.5vw, 2rem);
+  padding: 13px clamp(.4rem, 2vw, 1.4rem) 0;
+  background: linear-gradient(180deg, rgba(60, 48, 25, .13), transparent 22%), var(--pierre);
+}
+.colonnade { display: flex; gap: clamp(.6rem, 2vw, 1.5rem); }
+.colonne { width: clamp(20px, 3.6vw, 44px); display: flex; flex-direction: column; align-items: center; }
+.colonne svg { display: block; fill: var(--marbre); stroke: var(--pierre-ombre); stroke-width: 1.2; color: var(--or); flex: none; }
+.colonne .chapiteau { width: 160%; aspect-ratio: 3 / 1; }
+.colonne .base { width: 130%; aspect-ratio: 10 / 3; }
+.colonne .fut {
+  flex: 1; width: 80%; min-height: 140px;
+  background:
+    linear-gradient(90deg, rgba(60, 48, 25, .12), transparent 28% 55%, rgba(60, 48, 25, .2)),
+    repeating-linear-gradient(90deg, var(--marbre) 0 3px, var(--pierre-ombre) 3px 4px, var(--marbre) 4px 6px);
+}
+.portique-centre { padding: clamp(1.2rem, 3vw, 2.2rem) 0 clamp(1rem, 3vw, 2rem); text-align: center; }
+.portique-centre .lead { margin: 0 auto 1rem; color: var(--marine-2); }
+.portique-centre .notice { text-align: left; max-width: 60ch; margin: 0 auto; }
+.portique-centre .hero-actions { justify-content: center; margin-top: 1.3rem; }
+
+/* Perron : stylobate (chiffres gravés) + trois marches */
+.perron .stats {
+  justify-content: center; gap: clamp(1rem, 4vw, 3rem); margin: 0 2%; padding: .9rem 1rem .7rem;
+  background: var(--marbre); border: 1px solid var(--veine); text-align: center;
+}
+.perron .stats li { color: var(--texte-doux); }
+.perron .stats strong { font-family: var(--serif); font-size: 1.9rem; line-height: 1; }
+.marches span { display: block; height: 11px; border: 1px solid var(--veine); border-top: 0; background: linear-gradient(var(--marbre) 0 3px, var(--pierre) 3px); }
+.marches span:nth-child(1) { margin-inline: 1.3%; }
+.marches span:nth-child(2) { margin-inline: .6%; }
+
+@media (max-width: 760px) {
+  .colonne:not(:first-child) { display: none; }
+}
+@media (max-width: 420px) {
+  .facade > .fronton, .facade > .entablement, .facade > .portique { margin-inline: 2%; }
+  .colonne { width: 16px; }
+}
+
+/* ---------- Ailes : filtres des salles ---------- */
+.aile-titre { text-align: center; }
+.aile-titre h2 { display: flex; align-items: center; gap: 1rem; justify-content: center; }
+.aile-titre h2::before, .aile-titre h2::after { content: ""; flex: 0 1 6rem; height: 1px; background: linear-gradient(90deg, transparent, var(--or)); }
+.aile-titre h2::after { transform: scaleX(-1); }
+.aile-titre .lead { margin-inline: auto; }
+
+.filters { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .5rem; margin: 1.5rem 0 2rem; padding: 0 0 .6rem; border-bottom: 1px solid var(--veine); box-shadow: 0 1px 0 #fff; }
+.filters button {
+  --c: var(--or);
+  font: 600 1rem/1.2 var(--font); color: var(--marine); cursor: pointer; min-height: 44px;
+  padding: .9rem 1.15rem .5rem; border: 1px solid var(--veine); border-bottom: 4px solid var(--c);
+  border-radius: 2.6em 2.6em 2px 2px;
+  background: linear-gradient(180deg, var(--marbre), var(--pierre));
+  box-shadow: inset 0 0 0 3px var(--marbre), inset 0 0 0 4px rgba(207, 197, 176, .7), var(--ombre-douce);
+  transition: transform .15s ease, background-color .15s ease;
+}
+.filters button:hover { transform: translateY(-2px); }
+.filters button[aria-pressed="true"] {
+  background: var(--marine); color: var(--ivoire); border-color: var(--marine); border-bottom-color: var(--c);
+  box-shadow: inset 0 0 0 3px var(--marine), inset 0 0 0 4px var(--or), var(--ombre-douce);
+}
+
+/* ---------- Portes : une carte = une porte ---------- */
+.grid { gap: 2.2rem 1.6rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.oeuvre.porte { display: flex; flex-direction: column; padding: 0; background: none; border: 0; }
+
+/* Petit fronton au-dessus de la porte */
+.porte-fronton { position: relative; height: 28px; margin-inline: 4%; background: var(--veine); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.porte-fronton::before { content: ""; position: absolute; inset: 2px 4px 0; background: linear-gradient(180deg, var(--marbre), var(--pierre)); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* Plaque gravée (linteau) : année + titre, liseré à la couleur de la salle */
+.porte-plaque {
+  position: relative; z-index: 1; padding: .55rem .8rem .6rem; text-align: center;
+  background: var(--marbre); border: 1px solid var(--veine); border-bottom: 3px solid var(--c);
+  box-shadow: var(--ombre-douce);
+}
+.porte-plaque .annee { display: block; font: 700 1.05rem/1 var(--serif); letter-spacing: .3em; padding-left: .3em; color: var(--or-texte); }
+.porte-plaque h3 { display: flex; align-items: center; justify-content: center; min-height: 2.3em; margin: .3rem 0 0; font-size: 1.28rem; text-wrap: balance; text-shadow: 0 1px 0 #fff; }
+
+/* Chambranle (encadrement mouluré) */
+.porte-baie {
+  margin-inline: 9%; padding: 7px 7px 0; background: var(--marbre);
+  border: 1px solid var(--veine); border-bottom: 0;
+  box-shadow: inset 0 0 0 3px var(--marbre), inset 0 0 0 4px var(--veine), 0 10px 22px -14px rgba(60, 48, 25, .5);
+}
+
+/* Imposte en vitrail : demi-ellipse aux rayons de marbre, verre teinté de la salle */
+.porte-vitrail {
+  aspect-ratio: 4 / 1; border: 3px solid var(--marbre); border-bottom-width: 6px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0; outline: 1px solid var(--veine);
+  background:
+    radial-gradient(circle at 50% 100%, var(--marbre) 0 16%, var(--veine) 16% 18%, transparent 18%),
+    repeating-conic-gradient(from -90deg at 50% 100%, transparent 0 20.9deg, var(--marbre) 20.9deg 22.5deg),
+    radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--c) 40%, #fff), var(--c) 75%);
+}
+
+/* La double porte (le bouton) */
+.porte-battants {
+  position: relative; display: block;
+  width: 100%; aspect-ratio: 4 / 5; padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: var(--interieur); cursor: pointer; perspective: 1100px; font: inherit;
+  isolation: isolate;
+}
+/* Lumière chaude derrière les battants, révélée à l'entrebâillement */
+.porte-battants::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: radial-gradient(ellipse 60% 70% at 50% 60%, #fff4d6 0, #f6c56f 30%, #a8642a 62%, var(--interieur) 90%);
+  transition: opacity .35s ease;
+}
+.battant {
+  position: absolute; top: 0; bottom: 0; width: calc(50% - 1px);
+  display: flex; flex-direction: column; gap: 9%; padding: 13% 13% 15%;
+  background:
+    linear-gradient(90deg, rgba(60, 48, 25, .04), transparent 20% 80%, rgba(60, 48, 25, .07)),
+    repeating-linear-gradient(90deg, rgba(140, 115, 70, .035) 0 2px, transparent 2px 7px),
+    var(--bois-blanc);
+  box-shadow: inset 0 0 0 1px rgba(60, 48, 25, .14);
+  transition: transform .45s var(--easing-porte);
+  backface-visibility: hidden;
+}
+.battant.gauche { left: 0; transform-origin: left center; }
+.battant.droit { right: 0; transform-origin: right center; }
+.panneau {
+  flex: 3; border-radius: 1px;
+  background: linear-gradient(135deg, #fff, var(--bois-blanc) 55%, #e9e2d3);
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 48, 25, .18), inset 2px 2px 0 1px #fff, inset -2px -2px 0 1px rgba(60, 48, 25, .07),
+    0 0 0 3px var(--bois-blanc), 0 0 0 4px rgba(60, 48, 25, .12);
+}
+.panneau + .panneau { flex: 2; }
+.poignee {
+  position: absolute; top: 50%; width: 6px; height: 28px; margin-top: -14px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--or-fonce), var(--or-clair) 45%, var(--or) 70%, var(--or-fonce));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 0 0 3px rgba(184, 150, 74, .18);
+}
+.gauche .poignee { right: 9%; }
+.droit .poignee { left: 9%; }
+
+/* Survol / focus : la porte s'entrouvre */
+.porte-battants:hover::before, .porte-battants:focus-visible::before { opacity: .9; }
+.porte-battants:hover .gauche, .porte-battants:focus-visible .gauche { transform: rotateY(-16deg); }
+.porte-battants:hover .droit, .porte-battants:focus-visible .droit { transform: rotateY(16deg); }
+.porte-battants:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; box-shadow: 0 0 0 8px var(--or-clair); border-radius: 0; }
+
+/* Seuil : informations et accessibilité, toujours visibles */
+.porte-seuil {
+  flex: 1; display: flex; flex-direction: column; gap: .45rem;
+  margin-inline: 4%; padding: .8rem .9rem .9rem;
+  background: var(--marbre); border: 1px solid var(--veine); border-top: 6px solid var(--pierre);
+  box-shadow: var(--ombre-douce);
+}
+.porte-seuil .meta { margin: 0; font-size: .9rem; color: var(--texte-doux); }
+.porte-seuil .resume { margin: 0; font-size: .95rem; color: var(--marine-2); }
+.acces { display: flex; flex-wrap: wrap; gap: .35rem; margin: auto 0 0; padding: .3rem 0 0; list-style: none; }
+.acces li {
+  display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 600; color: var(--marine);
+  padding: .15rem .55rem; border: 1px solid var(--or); border-radius: 2px; background: var(--ivoire);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .porte-battants:hover .gauche, .porte-battants:focus-visible .gauche,
+  .porte-battants:hover .droit, .porte-battants:focus-visible .droit { transform: none; }
+  .filters button:hover { transform: none; }
+}
+
+/* ---------- Ouverture de la porte (déclenchée par salle.js) ---------- */
+.porte.ouverte .porte-battants::before { opacity: 1; background: radial-gradient(ellipse 75% 80% at 50% 55%, #fffaf0 0, #ffe3a6 35%, #f0b25c 65%, #a8642a 100%); }
+.porte.ouverte .battant { transition-duration: calc(var(--duree-porte) * .5); }
+.porte.ouverte .gauche { transform: rotateY(-84deg); }
+.porte.ouverte .droit { transform: rotateY(84deg); }
+.lumiere-porte {
+  position: fixed; z-index: 400; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(ellipse 70% 75% at 50% 55%, #fffdf6 0, #fff1d2 45%, #ffe1a1 80%, #f3c77c 100%);
+}
+html.en-passage { overflow: hidden; scrollbar-gutter: stable; }
+html.en-passage #contenu { will-change: transform; }
+html.en-passage .copilot-launcher { visibility: hidden; }
+
+/* ---------- Vue d'une salle (plein écran) ---------- */
+.salle-vue {
+  --c: var(--or);
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  display: grid; grid-template-rows: auto 1fr; overflow: auto;
+  color: var(--marine);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #fffdf6 0%, transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 110%, color-mix(in srgb, var(--c) 30%, var(--pierre)) 0%, transparent 70%),
+    linear-gradient(#fbf6ea, var(--pierre));
+}
+.salle-vue:not([open]) { display: none; }
+.salle-vue::backdrop { background: #fff6e3; }
+.sv-barre {
+  position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: .8rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--veine); background: rgba(253, 251, 246, .88);
+}
+.sv-lieu { margin: 0; font: 700 1.25rem var(--serif); color: var(--marine); }
+.sv-lieu span:last-child { font: 400 .95rem var(--font); color: var(--texte-doux); }
+.salle-scene { position: absolute; inset: 0; z-index: 0; }
+.salle-scene:empty { display: none; }
+
+/* Pupitre de marbre : la version texte de la salle */
+.pupitre {
+  position: relative; z-index: 1; align-self: center; justify-self: center;
+  width: min(640px, calc(100vw - 2rem)); margin: 1.5rem 0 2.5rem; padding: 0 clamp(1.1rem, 4vw, 2.2rem) 1.6rem;
+  background: var(--marbre); border: 1px solid var(--veine); border-top: 0;
+  box-shadow: inset 0 0 0 4px var(--marbre), inset 0 0 0 5px var(--veine), 0 30px 60px -25px rgba(60, 48, 25, .45);
+  text-align: center;
+}
+.pupitre-vitrail { height: 12px; margin: 0 calc(-1 * clamp(1.1rem, 4vw, 2.2rem)) 1.3rem; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 40%, #fff), var(--c)); border-bottom: 3px double var(--or); }
+.pupitre .annee { font: 700 1.2rem var(--serif); letter-spacing: .35em; padding-left: .35em; color: var(--or-texte); }
+.pupitre h2 { margin: .2rem 0 .5rem; font-size: clamp(1.7rem, 5vw, 2.5rem); text-wrap: balance; }
+.pupitre .meta { margin: 0 0 1rem; color: var(--texte-doux); }
+.pupitre .resume { margin: 0 auto; max-width: 52ch; font-size: 1.1rem; color: var(--marine-2); text-align: left; }
+.pupitre .acces { justify-content: center; margin-top: 1.2rem; }
+
+/* ---------- Salle en 3D ---------- */
+.salle-scene canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; animation: scene-apparait .6s ease-out; }
+.salle-scene canvas:active { cursor: grabbing; }
+.salle-scene:focus-visible { outline: 3px solid var(--or-clair); outline-offset: -6px; box-shadow: none; border-radius: 0; }
+@keyframes scene-apparait { from { opacity: 0; } }
+.avec-3d .sv-barre { background: rgba(253, 251, 246, .94); }
+.btn.sv-texte[aria-pressed="true"], .btn.sv-texte[aria-pressed="true"]:hover { background: var(--marine); color: var(--ivoire); }
+@media (pointer: coarse) { .sv-aide-clavier { display: none; } }
+.sv-aide {
+  position: absolute; z-index: 1; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0;
+  max-width: calc(100vw - 2rem); padding: .35rem .9rem; font-size: .9rem; text-align: center;
+  color: var(--marine); background: rgba(253, 251, 246, .9); border: 1px solid var(--veine); border-radius: 999px;
+}
+/* En 3D, le cartel HTML reste lu par les lecteurs d'écran mais n'est affiché qu'à la demande (« Version texte ») */
+.avec-3d:not(.texte-visible) .pupitre {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.avec-3d.texte-visible .pupitre { box-shadow: inset 0 0 0 4px var(--marbre), inset 0 0 0 5px var(--veine), 0 30px 80px -10px rgba(11, 22, 51, .6); }
+@media (max-width: 520px) { .sv-barre .sv-lieu { order: 3; width: 100%; } }

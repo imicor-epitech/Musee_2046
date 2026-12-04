@@ -1,0 +1,71 @@
+/* =====================================================================
+   Musée 2046 · Thème néoclassique (pierre, marbre, bleu marine, or)
+   Toutes les couleurs, polices, ombres et durées du site sont ici.
+   Polices auto-hébergées (licence SIL OFL, voir /fonts/OFL-*.txt) :
+   la CSP du serveur interdit toute ressource externe.
+   ===================================================================== */
+
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url("/fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/source-sans-3-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/source-sans-3-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/source-sans-3-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* --- Pierre & marbre --- */
+  --ivoire: #f7f3ea;        /* fond de page */
+  --pierre: #ece5d6;        /* murs, renfoncements */
+  --pierre-ombre: #d8cfbc;  /* joints, côtés ombrés */
+  --marbre: #fdfbf6;        /* surfaces claires (panneaux, colonnes) */
+  --veine: #cfc5b0;         /* filets et bordures */
+  --bois-blanc: #f6f2e9;    /* battants des portes */
+  --interieur: #2a2419;     /* le noir chaud derrière une porte */
+
+  /* --- Bleu marine (texte et éléments forts) --- */
+  --marine: #13254b;        /* 14.0:1 sur --ivoire */
+  --marine-2: #2b3f6b;      /* 9.4:1 */
+  --texte-doux: #4a5266;    /* 7.2:1, texte secondaire */
+
+  /* --- Or discret --- */
+  --or: #b8964a;            /* décor uniquement (pas de texte) */
+  --or-clair: #e2cf98;
+  --or-fonce: #8a6a22;      /* décor contrasté (3:1 mini) */
+  --or-texte: #74561a;      /* or lisible : 5.9:1 sur --ivoire, AA */
+
+  /* --- États (assombris pour fond clair, AA) --- */
+  --ok: #1f6f47;
+  --warn: #8f5500;
+  --bad: #a52a22;
+  --futur: #5a3d96;
+
+  /* --- Couleurs des salles, désaturées pour le marbre (décor : vitraux, liserés) --- */
+  --salle-vivant: #7fa58f;
+  --salle-planete: #7d9fb3;
+  --salle-cosmos: #9488b8;
+  --salle-reseau: #c6a75f;
+  --salle-commun: #bf8b97;
+
+  /* --- Typographie --- */
+  --font: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Garamond, Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* --- Formes, ombres, mouvement --- */
+  --radius: 6px;
+  --ombre-douce: 0 1px 2px rgba(60, 48, 25, .08), 0 6px 18px rgba(60, 48, 25, .08);
+  --ombre-marbre: 0 1px 0 #fff inset, 0 2px 3px rgba(60, 48, 25, .08), 0 14px 30px -12px rgba(60, 48, 25, .25);
+  --focus: var(--marine);
+  --duree-porte: 1.2s;
+  --easing-porte: cubic-bezier(.65, .05, .25, 1);
+
+  /* --- Alias utilisés par style.css (noms historiques conservés) --- */
+  --bg: var(--ivoire);
+  --bg2: var(--pierre);
+  --panel: var(--marbre);
+  --line: var(--veine);
+  --txt: var(--marine);
+  --muted: var(--texte-doux);
+  --accent: var(--marine);
+  --accent2: var(--marine-2);
+}

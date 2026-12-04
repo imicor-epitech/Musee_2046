@@ -3,6 +3,7 @@
 'use strict';
 try { process.loadEnvFile(); } catch { /* pas de fichier .env : variables d'environnement de l'hébergeur */ }
 const express = require('express');
+const compression = require('compression');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +28,10 @@ app.disable('x-powered-by');
 // pour que l'IP ne soit plus falsifiable.
 const HOPS = parseInt(process.env.TRUST_PROXY_HOPS, 10);
 app.set('trust proxy', Number.isInteger(HOPS) && HOPS > 0 ? HOPS : true);
+// gzip (HTML, CSS, JS dont Three.js : ~553 Ko → ~141 Ko). Jamais sur le flux SSE de la vue live, qui doit partir immédiatement.
+app.use(compression({
+  filter: (req, res) => !/text\/event-stream/.test(res.getHeader('Content-Type') || '') && compression.filter(req, res)
+}));
 app.use(express.json({ limit: '32kb' }));
 
 // En-têtes de sécurité : aucune ressource externe, aucun script inline autorisé
